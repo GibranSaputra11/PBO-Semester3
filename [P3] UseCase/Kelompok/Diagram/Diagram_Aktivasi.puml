@@ -1,0 +1,29 @@
+@startuml ActivityDiagram
+!theme toy
+title 4. Diagram Aktivitas (Proses Kasir)
+
+start
+:Login sebagai Kasir;
+:Pilih menu Kasir (Konfirmasi/Bayar/Kelola);
+partition "Konfirmasi Pesanan" {
+:Tampilkan daftar pesanan\n Status: Menunggu Konfirmasi;
+if (Ada pesanan?) then (Ya)
+:Pilih Pesanan X;
+:Ubah Status Pesanan X\n menjadi "Diproses";
+:Notifikasi: Pesanan siap dibuat;
+else (Tidak)
+:Tampilkan pesan "Belum ada pesanan";
+endif
+}
+partition "Proses Pembayaran" {
+:Tampilkan daftar pesanan\n Status: Diproses;
+if (Ada pesanan?) then (Ya)
+:Pilih Pesanan Y;
+:Ubah Status Pesanan Y\n menjadi "Selesai/Dibayar";
+:Cetak Struk/Laporan;
+else (Tidak)
+:Tampilkan pesan "Tidak ada yang siap bayar";
+endif
+}
+stop
+@enduml

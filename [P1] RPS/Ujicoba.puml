@@ -1,0 +1,30 @@
+@startuml chat_app
+
+title Proses Login & Kirim Pesan di Aplikasi Chat
+
+actor User
+participant "Mobile App" as App
+participant Server
+database Database as DB
+
+== Proses Login ==
+User -> App : Masukkan username & password
+App -> Server : Kirim data login (username, password)
+Server -> DB : Validasi user
+DB --> Server : Data user valid
+Server --> App : Token otentikasi
+App --> User : Login berhasil
+
+== Kirim Pesan ==
+User -> App : Ketik pesan
+App -> Server : Kirim pesan + token
+Server -> DB : Simpan pesan ke database
+Server --> App : Konfirmasi pesan terkirim
+App --> User : Tampilkan status "Pesan terkirim"
+
+note right of Server
+  Jika token tidak valid,
+  server mengirim pesan error.
+end note
+
+@enduml

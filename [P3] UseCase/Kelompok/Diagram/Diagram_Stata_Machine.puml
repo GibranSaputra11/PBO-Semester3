@@ -1,0 +1,22 @@
+@startuml StateMachineDiagram
+!theme toy
+title 5. Diagram State Machine (Siklus Hidup Objek Pesanan)
+
+[*] --> Menunggu_Konfirmasi : Pelanggan melakukan pemesanan (Pesanan dibuat)
+
+state Menunggu_Konfirmasi {
+status = "Menunggu Konfirmasi"
+}
+
+state Diproses {
+status = "Diproses"
+}
+
+state Selesai_Dibayar {
+status = "Selesai/Dibayar"
+}
+
+Menunggu_Konfirmasi --> Diproses : Kasir.mengkonfirmasi_pemesanan()
+Diproses --> Selesai_Dibayar : Kasir.melakukan_pembayaran()
+Selesai_Dibayar --> [*] : Data disimpan ke Laporan Penjualan
+@enduml

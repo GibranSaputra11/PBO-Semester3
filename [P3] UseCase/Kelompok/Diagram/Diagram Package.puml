@@ -1,0 +1,23 @@
+@startuml PackageDiagram
+!theme toy
+title 9. Diagram Package Sistem POS
+
+package "Transaksi & Pemesanan" as Transaction {
+class Pesanan
+}
+
+package "Manajemen Menu" as MenuMgt {
+class MenuItem
+}
+
+package "Manajemen Pengguna" as UserMgt {
+class Pengguna
+class Kasir
+Kasir --|> Pengguna
+}
+
+' Relasi antar Package
+UserMgt .down.> Transaction : Kasir memproses Pesanan
+Transaction .up.> MenuMgt : Pesanan menggunakan MenuItem
+UserMgt .up.> MenuMgt : Kasir mengelola MenuItem
+@enduml

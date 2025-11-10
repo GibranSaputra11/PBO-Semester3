@@ -1,0 +1,30 @@
+@startuml
+title **State Machine - Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar**
+
+[*] --> MelihatMenu : startApp()
+MelihatMenu --> MelakukanPemesanan : pilihMenu()
+MelakukanPemesanan --> MenungguKonfirmasiKasir : kirimPesanan()
+
+' --- Proses konfirmasi kasir ---
+MenungguKonfirmasiKasir --> Dikonfirmasi : konfirmasiPesanan()
+MenungguKonfirmasiKasir --> Ditolak : tolakPesanan()
+
+' --- Jika diterima, lanjut ke pembayaran ---
+Dikonfirmasi --> MenungguPembayaran : generateTagihan()
+
+' --- Proses pembayaran ---
+MenungguPembayaran --> Terbayar : bayarPesanan()
+MenungguPembayaran --> PembayaranGagal : gagalBayar()
+
+' --- Jika pembayaran sukses ---
+Terbayar --> Diproses : prosesPesanan()
+Diproses --> Selesai : pesananSelesai()
+
+' --- Akhir proses ---
+Selesai --> [*] : logout()
+
+' --- Jalur penolakan ---
+Ditolak --> [*] : notifikasi("Pesanan ditolak oleh kasir")
+PembayaranGagal --> [*] : notifikasi("Pembayaran gagal")
+
+@enduml

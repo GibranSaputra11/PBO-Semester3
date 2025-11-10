@@ -1,0 +1,41 @@
+@startuml ObjectDiagram
+!theme toy
+title 2. Diagram Objek (Contoh Transaksi)
+
+' Definisikan Objek-objek spesifik (instance dari Class)
+
+object "kasirAsep:Kasir" as Asep {
+id_pengguna = 1
+nama = Asep
+peran = Kasir
+}
+
+object "mieAyam:MenuItem" as Mie {
+id_menu = 1
+nama_menu = Mie Ayam Original
+harga = 12000
+status = Tersedia
+}
+
+object "esTeh:MenuItem" as Teh {
+id_menu = 3
+nama_menu = Es Teh Manis
+harga = 5000
+status = Tersedia
+}
+
+object "pesanan01:Pesanan" as P1 {
+id_pesanan = 1234...
+nama_pemesan = Budi
+total_harga = 17000
+status = Selesai/Dibayar
+}
+
+' Relasi Antar Objek
+' P1 terdiri dari item Mie dan Teh
+P1 *-- Mie : 1x item
+P1 *-- Teh : 1x item
+
+' Kasir Asep memproses Pesanan P1
+Asep ..> P1 : Memproses
+@enduml

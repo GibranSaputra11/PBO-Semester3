@@ -1,0 +1,18 @@
+@startuml ComponentDiagram
+!theme toy
+title 7. Diagram Komponen Sistem POS
+
+component "UI/Interface" as UI
+component "Logika Bisnis\n(Classes)" as Logic
+component "Data Persisten\n(Simulasi List)" as Data
+
+' Komponen UI/Antarmuka
+Logic -down-> UI : Tampilkan Menu & Laporan
+
+' Komponen Logika Bisnis (Classes: Kasir, Pesanan, dst.)
+Logic -up-> Data : Simpan/Ambil Pesanan
+Logic -up-> Data : Kelola Status Menu
+
+' Komponen Data (tempat daftar_menu dan riwayat_pesanan disimpan)
+UI .up.> Logic : Input Pengguna/Aksi
+@enduml

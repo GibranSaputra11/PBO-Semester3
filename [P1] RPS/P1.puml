@@ -1,0 +1,4 @@
+@startuml Pertemuan_1
+Alice -> Bob : Hello
+Bob --> Alice : Hi!
+@enduml

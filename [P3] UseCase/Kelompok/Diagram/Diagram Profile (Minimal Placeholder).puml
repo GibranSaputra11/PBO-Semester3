@@ -1,0 +1,19 @@
+@startuml ProfileDiagram
+!theme toy
+title 14. Diagram Profile (Definisi Stereotype Kustom)
+
+' Digunakan untuk mendefinisikan istilah/perluasan UML khusus.
+' Di sini, kita mendefinisikan stereotype untuk Komponen Utama Aplikasi.
+
+package AplikasiPOS <<profile>> {
+' Definisi Stereotype untuk Komponen yang Berhubungan dengan Data
+stereotype DataSource extends Component {
+tag database_type : string = "list"
+}
+}
+
+package "Komponen Sistem" {
+component "daftar_menu" <<DataSource>>
+component "riwayat_pesanan" <<DataSource>>
+}
+@enduml

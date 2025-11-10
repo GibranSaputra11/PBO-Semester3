@@ -1,0 +1,8 @@
+@startuml LuasSegitiga
+start
+:Input alas (a);
+:Input tinggi (t);
+:Hitung luas = 0.5 * a * t;
+:Output luas;
+stop
+@enduml

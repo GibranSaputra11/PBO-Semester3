@@ -1,0 +1,32 @@
+@startuml SequenceDiagram
+!theme toy
+title 6. Diagram Urutan (Alur Pemesanan Pelanggan)
+
+actor Pelanggan
+participant "Aplikasi Utama (main)" as Main
+participant "Pesanan (pesanan_baru)" as Pesanan
+participant "MenuItem (daftar_menu)" as Menu
+
+Pelanggan -> Main: Pilih Menu '1. Pesan Makanan'
+Main -> Pelanggan: Minta Nama Pemesan
+Pelanggan -> Main: Kirim Nama ("Budi")
+Main -> Pesanan: <<create>>(nama_pemesan)
+
+loop Pesan Lagi
+Main -> Pelanggan: Tampilkan Menu Tersedia
+Pelanggan -> Main: Pilih Menu Item (e.g., Mie Ayam)
+Main -> Pelanggan: Minta Jumlah Pesanan
+Pelanggan -> Main: Kirim Jumlah (e.g., 2)
+
+Main -> Menu: getHarga()
+Main -> Pesanan: tambah_item(menu, jumlah)
+
+Pesanan -> Pesanan: Hitung subtotal & total_harga
+
+
+end
+
+Main -> Pesanan: cetak_struk()
+Pesanan -> Pelanggan: Tampilkan Struk
+Main -> Main: riwayat_pesanan.append(Pesanan)
+@enduml

@@ -1,0 +1,24 @@
+@startuml TimingDiagram
+!theme toy
+title 13. Diagram Timing (Siklus Pesanan dari Waktu ke Waktu)
+
+concerns Pesanan_Budi
+concerns Kasir_Asep
+
+Pesanan_Budi is Menunggu_Konfirmasi at (0)
+Pesanan_Budi is Diproses at (T1)
+Pesanan_Budi is Selesai_Dibayar at (T2)
+
+@0
+Pesanan_Budi: buat()
+
+@T1
+Kasir_Asep: Konfirmasi()
+Pesanan_Budi is Diproses
+
+@T2
+Kasir_Asep: Pembayaran()
+Pesanan_Budi is Selesai_Dibayar
+
+@T1 to @T2 : Waktu Pemrosesan Dapur/Servis
+@enduml

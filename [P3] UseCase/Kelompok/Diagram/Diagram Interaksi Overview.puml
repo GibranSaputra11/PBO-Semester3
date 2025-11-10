@@ -1,0 +1,23 @@
+@startuml InteractionOverviewDiagram
+!theme toy
+title 12. Diagram Interaksi Overview (Kasir Flow)
+
+start
+:Login Kasir;
+
+partition ProsesKonfirmasi {
+ref over ProsesKonfirmasi : Sequence Diagram Konfirmasi Pesanan
+}
+
+partition ProsesPembayaran {
+ref over ProsesPembayaran : Sequence Diagram Pembayaran
+}
+
+partition KelolaMenu {
+ref over KelolaMenu : Activity Diagram Mengelola Menu
+}
+
+:Logout;
+stop
+
+@enduml

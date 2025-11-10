@@ -1,0 +1,19 @@
+@startuml DeploymentDiagram
+!theme toy
+title 8. Diagram Deployment Sistem POS
+
+node "Terminal Kasir/Server Python" as Terminal {
+artifact "Python Runtime\n(main() function)" as Runtime
+artifact "Kode POS\n(Kasir, Pesanan)" as AppCode
+
+Runtime -- AppCode : menjalankan
+
+
+}
+
+node "Antarmuka Pengguna\n(Console/Input)" as Console {
+artifact "Input/Output Console" as IO
+}
+
+Console -- Terminal : Interaksi
+@enduml

@@ -1,0 +1,73 @@
+@startuml PemesananRuanga.uml
+' ============================================================
+' CLASS DIAGRAM: Sistem Pemesanan Ruangan
+' ============================================================
+
+class Pengguna {
+  - idPengguna : int
+  - nama : String
+  - username : String
+  - password : String
+  + login() : boolean
+  + logout() : void
+}
+
+class Mahasiswa {
+  - nim : String
+  + melakukanPemesanan()
+  + melihatDaftarRuangan()
+}
+
+class Dosen {
+  - nidn : String
+  + melakukanPemesanan()
+}
+
+class Admin {
+  + mengelolaRuangan()
+}
+
+class Ruangan {
+  - idRuangan : int
+  - namaRuangan : String
+  - kapasitas : int
+  - status : String
+  + ubahStatus()
+}
+
+class Pemesanan {
+  - idPemesanan : int
+  - tanggal : Date
+  - waktuMulai : Time
+  - waktuSelesai : Time
+  - status : String
+  + buatPemesanan()
+  + batalkanPemesanan()
+}
+
+' ============================================================
+' RELASI ANTAR KELAS
+' ============================================================
+
+Pengguna <|-- Mahasiswa
+Pengguna <|-- Dosen
+Pengguna <|-- Admin
+
+Mahasiswa "1" -- "0..*" Pemesanan : melakukan >
+Dosen "1" -- "0..*" Pemesanan : melakukan >
+Ruangan "1" -- "0..*" Pemesanan : digunakan oleh >
+
+Admin "1" -- "0..*" Ruangan : mengelola >
+
+@enduml
+
+' 🧩 Penjelasan Diagram:
+' 	1.	Pengguna adalah superclass untuk semua aktor (Mahasiswa, Dosen, Admin).
+' → Menyediakan fungsi login() dan logout().
+' 	2.	Mahasiswa dan Dosen dapat melakukan pemesanan ruangan.
+' → Relasi association dengan kelas Pemesanan.
+' 	3.	Admin memiliki hak untuk mengelola data Ruangan.
+' 	4.	Ruangan dapat memiliki banyak Pemesanan.
+' 	5.	Relasi:
+' 	•	Pengguna → Mahasiswa / Dosen / Admin menggunakan inheritance.
+' 	•	Pemesanan menghubungkan Pengguna dan Ruangan.

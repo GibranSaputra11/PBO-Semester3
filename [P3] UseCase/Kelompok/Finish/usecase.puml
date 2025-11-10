@@ -1,0 +1,50 @@
+@startuml usecase
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #ffe0b2
+  BorderColor #d35400
+  FontSize 14
+}
+skinparam actorStyle stickman
+
+title **Use Case Diagram - Sistem Pemesanan Warung Mie Bakso Gilar Gilar**
+
+actor "Pelanggan" as Pel
+actor "Kasir" as Kas
+
+rectangle "Sistem Pemesanan Online Warung Mie Bakso Gilar Gilar" {
+
+  ' === Use Case Pelanggan ===
+  usecase "Melihat Daftar Menu" as UC1
+  usecase "Melakukan Pemesanan" as UC2
+  usecase "Menerima Struk Pemesanan" as UC3
+
+  ' === Use Case Kasir ===
+  usecase "Login ke Sistem" as UC4
+  usecase "Melihat Daftar Pesanan Baru" as UC5
+  usecase "Mengkonfirmasi Pesanan" as UC6
+  usecase "Melakukan Pembayaran" as UC7
+  usecase "Mengelola Menu" as UC8
+  usecase "Melihat Laporan Penjualan" as UC9
+  usecase "Logout" as UC10
+}
+
+' --- Relasi Pelanggan ---
+Pel --> UC2
+UC2 --> UC1 : <<include>>
+UC1 --> UC7 : <<include>>
+UC7 --> UC3 : <<extend>>
+
+' --- Relasi Kasir ---
+Kas --> UC4
+Kas --> UC5
+UC5 --> UC6 : <<include>>
+Kas --> UC8
+Kas --> UC9
+Kas --> UC10
+
+' --- Relasi tambahan alur akses login ---
+UC4 ..> UC10 : <<extend>>
+
+@enduml

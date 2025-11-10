@@ -1,0 +1,8 @@
+@startuml P2
+title UML Diagram Class Dosen
+class Dosen {
+    - nama : String
+    - nidn : Int
+    + tampilProfil() : void
+}
+@enduml

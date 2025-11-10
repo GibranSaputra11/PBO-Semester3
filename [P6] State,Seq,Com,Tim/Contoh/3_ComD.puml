@@ -1,0 +1,14 @@
+@startuml
+participant Mahasiswa
+participant Frontend
+participant Backend
+participant PaymentGateway
+participant DB
+
+Mahasiswa -> Frontend : (1) submitPembayaran
+Frontend -> Backend : (2) POST /payment
+Backend -> DB : (3) createTransaction
+Backend -> PaymentGateway : (4) createPayment
+PaymentGateway --> Backend : (5) status=success
+Backend --> Frontend : (6) 200 OK
+@enduml

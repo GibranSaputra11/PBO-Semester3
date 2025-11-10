@@ -1,0 +1,11 @@
+@startuml
+title **State Machine Diagram - Status Pesanan**
+
+[*] --> Dibuat
+Dibuat --> MenungguPembayaran : Pesanan disimpan
+MenungguPembayaran --> Diproses : Pembayaran diterima
+Diproses --> Dikirim : Pesanan selesai dimasak
+Dikirim --> Diterima : Pelanggan menerima pesanan
+Diterima --> [*] : Selesai
+
+@enduml

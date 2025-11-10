@@ -1,0 +1,26 @@
+@startuml CompositeStructureDiagram
+!theme toy
+title 11. Diagram Struktur Komposit (Internal Pesanan)
+
+' Fokus pada struktur internal kelas Pesanan
+
+class Pesanan {
+- id_pesanan : str
+- total_harga : int
+- status : str
+' Bagian internal
++ items : ItemList
++ pemesan : string
+}
+
+class ItemList {
+' List of dict: [{'menu': MenuItem_obj, 'jumlah': int, 'subtotal': int}]
+- item_data : list<dict>
+}
+
+Pesanan "1" *-- "1" ItemList : items
+
+' Port atau Part untuk menampung MenuItem
+Pesanan "1" o-- "*" MenuItem : item_terlampir
+
+@enduml

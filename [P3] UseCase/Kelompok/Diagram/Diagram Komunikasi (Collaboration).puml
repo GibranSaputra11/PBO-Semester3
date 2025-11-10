@@ -1,0 +1,33 @@
+@startuml CommunicationDiagram
+!theme toy
+title 10. Diagram Komunikasi (Alur Konfirmasi Pesanan)
+
+actor Kasir
+participant "Antarmuka\n(main)" as UI
+participant "pesanan_X:Pesanan" as P1
+participant "kasirAsep:Kasir" as Asep
+
+' Relasi (Links)
+Kasir -- UI
+UI -- Asep
+Asep -- P1
+
+' Alur Komunikasi
+' WAJIB menggunakan penomoran urutan (e.g., 1.0, 2.0, dst.)
+
+Kasir -> UI: Pilih Konfirmasi Pesanan
+
+UI -> Asep: Minta daftar pesanan menunggu
+
+Asep -> UI: Tampilkan daftar (P1)
+
+Kasir -> UI: Pilih P1
+
+UI -> Asep: mengkonfirmasi_pemesanan(P1)
+
+Asep -> P1: ubah status="Diproses"
+
+P1 --> Asep: Status berhasil diubah
+
+Asep -> UI: Notifikasi konfirmasi berhasil
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+title **Timing Diagram - Proses Pembayaran Pesanan Warung Mie Ayam Bakso Gilar Gilar**
+
+participant "Server Warung Gilar Gilar" as Backend
+participant "Gateway Pembayaran" as PaymentGateway
+
+== t=0s ==
+Backend -> PaymentGateway : requestPembayaran(totalTagihan)
+
+== t=3s ==
+PaymentGateway --> Backend : status = "Menunggu Pembayaran"
+
+== t=8s ==
+PaymentGateway --> Backend : status = "Diproses"
+
+== t=12s ==
+PaymentGateway --> Backend : status = "Berhasil"
+
+== t=13s ==
+Backend -> Backend : updateStatusPesanan("Terbayar")
+
+@enduml

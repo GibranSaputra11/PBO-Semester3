@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SI Manajemen Kelas – Demo Use Case</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#111827;         /* gray-900 */
+      --muted:#94a3b8;        /* slate-400 */
+      --text:#e5e7eb;         /* gray-200 */
+      --primary:#22c55e;      /* green-500 */
+      --primary-2:#16a34a;    /* green-600 */
+      --danger:#ef4444;       /* red-500 */
+      --warn:#f59e0b;         /* amber-500 */
+      --ring:#334155;         /* slate-700 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 10% -10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 110% 10%, #0b1324 0%, transparent 60%), var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter:saturate(180%) blur(8px);
+      background:rgba(2,6,23,.6); border-bottom:1px solid #1f2937;
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:20px;}
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(135deg,#22c55e33,#22c55e11); border:1px solid #1e293b}
+    .logo i{width:18px; height:18px; border:2px solid var(--primary); border-left-color:transparent; border-radius:50%;}
+    .title{font-weight:700; letter-spacing:.2px}
+
+    nav{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+    .tab{background:#0b1222; border:1px solid #1e293b; color:#cbd5e1; padding:10px 14px; border-radius:12px; cursor:pointer}
+    .tab[disabled]{opacity:.5; cursor:not-allowed}
+    .tab.active{background:linear-gradient(180deg,#0b1222,#0a1020); border-color:#334155; box-shadow:inset 0 0 0 2px #172033}
+
+    .app-bar{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+    .chip{padding:6px 10px; border-radius:999px; border:1px solid #233049; color:#a5b4fc; background:#0a1020}
+    .btn{appearance:none; border:none; padding:10px 14px; border-radius:12px; background:var(--primary); color:#03130a; font-weight:700; cursor:pointer}
+    .btn:hover{background:var(--primary-2)}
+    .btn.outline{background:transparent; color:var(--text); border:1px solid #334155}
+    .btn.warn{background:var(--warn); color:#231a00}
+    .btn.danger{background:var(--danger); color:#2b0b0b}
+
+    main{max-width:1100px; margin:26px auto; padding:0 20px 60px}
+    section.card{background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0));
+      border:1px solid #1f2937; border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-bottom:20px}
+    h2{margin:0 0 14px}
+    h3{margin:0 0 12px; color:#cbd5e1}
+
+    .grid{display:grid; gap:16px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:900px){.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+
+    label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:6px}
+    input,select,textarea{width:100%; background:#0b1222; color:var(--text); border:1px solid #233049; border-radius:12px; padding:10px 12px; outline:none}
+    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #0b3f2b; border-color:#124632}
+
+    table{width:100%; border-collapse:collapse; background:#060a15; border:1px solid #1e293b; border-radius:12px; overflow:hidden}
+    th,td{padding:12px 10px; border-bottom:1px solid #1e293b; text-align:left}
+    th{color:#a7b5cf; background:#0a1020}
+    tbody tr:hover{background:#0c1325}
+    .status{padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid #1e293b}
+    .ok{background:#062313; color:#86efac; border-color:#134e2f}
+    .busy{background:#2a0b0b; color:#fca5a5; border-color:#5b1515}
+
+    .empty{color:#94a3b8; font-style:italic}
+    .row{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
+    .grow{flex:1}
+
+    .toast{position:fixed; right:20px; bottom:20px; background:#0a1020; border:1px solid #1f2937; padding:12px 14px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(6px); transition:.25s}
+    .toast.show{opacity:1; transform:translateY(0)}
+    .muted{color:var(--muted)}
+    .note{font-size:.9rem; color:#9ca3af}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="logo"><i></i></div>
+          <div>
+            <div class="title">Sistem Informasi Manajemen Kelas</div>
+            <div class="muted" style="font-size:.9rem">Demo sesuai Use Case: Login • Lihat Ruangan • Pemesanan • Kelola • Logout</div>
+          </div>
+        </div>
+        <div id="userChip" class="chip" style="display:none"></div>
+        <button id="logoutBtn" class="btn outline" style="display:none">Logout</button>
+      </div>
+      <nav id="nav" style="display:none">
+        <button class="tab active" data-view="rooms-view">Melihat Daftar Ruangan</button>
+        <button class="tab" data-view="booking-view">Melakukan Pemesanan</button>
+        <button class="tab" data-view="manage-view" id="manageTab" style="display:none">Mengelola Ruangan (Admin)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOGIN -->
+    <section id="login-view" class="card">
+      <h2>Login</h2>
+      <p class="note">Gunakan akun demo: <strong>admin/123</strong>, <strong>dosen/123</strong>, atau <strong>mahasiswa/123</strong>.</p>
+      <div class="grid grid-3">
+        <div>
+          <label>Username</label>
+          <input id="loginUser" placeholder="mis. admin" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="loginPass" type="password" placeholder="123" />
+        </div>
+        <div>
+          <label>Peran (Role)</label>
+          <select id="loginRole">
+            <option>Admin</option>
+            <option>Dosen</option>
+            <option>Mahasiswa</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px" class="row">
+        <button class="btn" id="loginBtn">Masuk</button>
+        <span class="muted">Autentikasi demo sisi-klien (tanpa server) – hanya untuk prototipe.</span>
+      </div>
+    </section>
+
+    <!-- ROOMS LIST -->
+    <section id="rooms-view" class="card" style="display:none">
+      <h2>Melihat Daftar Ruangan</h2>
+      <div class="grid grid-3">
+        <div>
+          <label>Cari / Filter</label>
+          <input id="searchRoom" placeholder="Nama / fasilitas…" />
+        </div>
+        <div>
+          <label>Min. Kapasitas</label>
+          <input id="minCap" type="number" min="0" placeholder="0" />
+        </div>
+        <div></div>
+      </div>
+      <div class="grid grid-3" style="margin-top:10px">
+        <div>
+          <label>Tanggal</label>
+          <input id="checkDate" type="date" />
+        </div>
+        <div>
+          <label>Mulai</label>
+          <input id="checkStart" type="time" value="08:00" />
+        </div>
+        <div>
+          <label>Selesai</label>
+          <input id="checkEnd" type="time" value="10:00" />
+        </div>
+      </div>
+      <div style="margin:12px 0" class="row">
+        <button class="btn outline" id="refreshRooms">Periksa Ketersediaan</button>
+        <span class="note">Indikator <em>tersedia/sibuk</em> dihitung dari data pemesanan.</span>
+      </div>
+      <div id="roomsTableWrap"></div>
+    </section>
+
+    <!-- BOOKING -->
+    <section id="booking-view" class="card" style="display:none">
+      <h2>Melakukan Pemesanan</h2>
+      <div class="grid grid-2">
+        <div>
+          <div class="grid grid-3">
+            <div>
+              <label>Ruangan</label>
+              <select id="bkRoom"></select>
+            </div>
+            <div>
+              <label>Tanggal</label>
+              <input id="bkDate" type="date" />
+            </div>
+            <div></div>
+          </div>
+          <div class="grid grid-3" style="margin-top:10px">
+            <div>
+              <label>Mulai</label>
+              <input id="bkStart" type="time" value="09:00" />
+            </div>
+            <div>
+              <label>Selesai</label>
+              <input id="bkEnd" type="time" value="11:00" />
+            </div>
+            <div>
+              <label>Keperluan</label>
+              <input id="bkPurpose" placeholder="Kuliah / Rapat / Praktikum…" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="submitBooking">Simpan Pemesanan</button>
+            <span class="note">Sistem akan menolak jika bentrok dengan jadwal yang sudah ada.</span>
+          </div>
+        </div>
+        <div>
+          <h3>Reservasi Saya</h3>
+          <div id="myBookings"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGE (ADMIN) -->
+    <section id="manage-view" class="card" style="display:none">
+      <h2>Mengelola Ruangan (Admin)</h2>
+      <div class="grid grid-3">
+        <div>
+          <label>Nama Ruangan</label>
+          <input id="rmName" placeholder="R101 / Lab AI" />
+        </div>
+        <div>
+          <label>Kapasitas</label>
+          <input id="rmCap" type="number" min="1" value="30" />
+        </div>
+        <div>
+          <label>Fasilitas (pisahkan dengan koma)</label>
+          <input id="rmFac" placeholder="AC, Proyektor, Whiteboard" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="addRoom">Tambah / Perbarui</button>
+        <button class="btn outline" id="resetSeed">Reset Data Demo</button>
+      </div>
+
+      <h3 style="margin-top:18px">Daftar Ruangan</h3>
+      <div id="manageRooms"></div>
+
+      <h3 style="margin-top:18px">Semua Pemesanan</h3>
+      <div id="allBookings"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ===== UTIL =====
+    const el = sel => document.querySelector(sel);
+    const fmtTime = t => t;
+    const showToast = (msg) => { const t = el('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); };
+    const todayISO = () => new Date().toISOString().slice(0,10);
+
+    // ===== DEMO AUTH (client-side only) =====
+    const ACCOUNTS = [
+      {username:'admin', password:'123', role:'Admin', name:'Admin'},
+      {username:'dosen', password:'123', role:'Dosen', name:'Dosen'},
+      {username:'mahasiswa', password:'123', role:'Mahasiswa', name:'Mahasiswa'}
+    ];
+
+    let currentUser = null;
+
+    function loadSession(){
+      const raw = localStorage.getItem('SIMK_user');
+      currentUser = raw ? JSON.parse(raw) : null;
+      if(currentUser){
+        el('#userChip').style.display='block';
+        el('#logoutBtn').style.display='inline-block';
+        el('#userChip').textContent = `${currentUser.name} • ${currentUser.role}`;
+        el('#login-view').style.display='none';
+        el('#nav').style.display='flex';
+        el('#manageTab').style.display = currentUser.role==='Admin' ? 'inline-block':'none';
+        switchView('rooms-view');
+      } else {
+        el('#userChip').style.display='none';
+        el('#logoutBtn').style.display='none';
+        el('#nav').style.display='none';
+        el('#login-view').style.display='block';
+      }
+    }
+
+    el('#loginBtn').addEventListener('click', ()=>{
+      const u = el('#loginUser').value.trim();
+      const p = el('#loginPass').value.trim();
+      const r = el('#loginRole').value.trim();
+      const match = ACCOUNTS.find(a=>a.username===u && a.password===p && a.role===r);
+      if(!match){ showToast('Login gagal. Coba admin/123 atau dosen/123 atau mahasiswa/123'); return; }
+      currentUser = {username:match.username, role:match.role, name:match.name};
+      localStorage.setItem('SIMK_user', JSON.stringify(currentUser));
+      loadSession();
+      showToast('Login berhasil');
+    });
+
+    el('#logoutBtn').addEventListener('click', ()=>{
+      localStorage.removeItem('SIMK_user');
+      currentUser = null; loadSession(); showToast('Anda telah logout');
+    });
+
+    // ===== DATA STORE =====
+    function seedIfEmpty(){
+      if(!localStorage.getItem('SIMK_rooms')){
+        const seedRooms = [
+          {id:crypto.randomUUID(), name:'R101 – Lab Komputer', capacity:32, fasilitas:['AC','Proyektor','Whiteboard']},
+          {id:crypto.randomUUID(), name:'R202 – Kelas Teori', capacity:40, fasilitas:['AC','Proyektor']},
+          {id:crypto.randomUUID(), name:'Aula – Lt.2', capacity:120, fasilitas:['Sound System','LCD Besar']}
+        ];
+        localStorage.setItem('SIMK_rooms', JSON.stringify(seedRooms));
+      }
+      if(!localStorage.getItem('SIMK_bookings')){
+        const rooms = JSON.parse(localStorage.getItem('SIMK_rooms'));
+        const demo = [
+          {id:crypto.randomUUID(), roomId:rooms[0].id, date:todayISO(), start:'08:00', end:'10:00', by:'dosen', userRole:'Dosen', purpose:'Kuliah Dasar TI'},
+          {id:crypto.randomUUID(), roomId:rooms[1].id, date:todayISO(), start:'09:00', end:'11:00', by:'mahasiswa', userRole:'Mahasiswa', purpose:'Kelompok Belajar'}
+        ];
+        localStorage.setItem('SIMK_bookings', JSON.stringify(demo));
+      }
+    }
+
+    function getRooms(){ return JSON.parse(localStorage.getItem('SIMK_rooms')||'[]'); }
+    function saveRooms(v){ localStorage.setItem('SIMK_rooms', JSON.stringify(v)); }
+    function getBookings(){ return JSON.parse(localStorage.getItem('SIMK_bookings')||'[]'); }
+    function saveBookings(v){ localStorage.setItem('SIMK_bookings', JSON.stringify(v)); }
+
+    // ===== NAV / VIEWS =====
+    function switchView(id){
+      document.querySelectorAll('section.card').forEach(s=>s.style.display='none');
+      if(currentUser){
+        el('#rooms-view').style.display='block';
+        el('#booking-view').style.display='none';
+        el('#manage-view').style.display='none';
+      }
+      const to = el('#'+id); if(to) to.style.display='block';
+      document.querySelectorAll('nav .tab').forEach(t=>t.classList.remove('active'));
+      const tab = document.querySelector(`nav .tab[data-view="${id}"]`); if(tab) tab.classList.add('active');
+      // refresh data-driven contents
+      if(id==='rooms-view') renderRooms();
+      if(id==='booking-view') { fillRoomOptions(); renderMyBookings(); }
+      if(id==='manage-view') { renderManageRooms(); renderAllBookings(); }
+    }
+
+    document.querySelectorAll('nav .tab').forEach(t=>{
+      t.addEventListener('click', ()=> switchView(t.dataset.view));
+    });
+
+    // ===== ROOMS – LIST & AVAILABILITY =====
+    function renderRooms(){
+      const rooms = getRooms();
+      const q = el('#searchRoom').value.toLowerCase();
+      const cap = parseInt(el('#minCap').value||'0',10);
+      const date = el('#checkDate').value || todayISO();
+      const s = el('#checkStart').value || '08:00';
+      const e = el('#checkEnd').value || '10:00';
+      const bookings = getBookings();
+
+      const filtered = rooms.filter(r=>{
+        const fac = r.fasilitas.join(', ').toLowerCase();
+        const name = r.name.toLowerCase();
+        const okQ = !q || name.includes(q) || fac.includes(q);
+        const okC = !cap || (r.capacity >= cap);
+        return okQ && okC;
+      });
+
+      const wrap = el('#roomsTableWrap');
+      if(filtered.length===0){ wrap.innerHTML = `<p class="empty">Tidak ada ruangan yang cocok.</p>`; return; }
+
+      let html = `<table><thead><tr><th>Ruangan</th><th>Kapasitas</th><th>Fasilitas</th><th>Status @ ${date} (${s}–${e})</th></tr></thead><tbody>`;
+      for(const r of filtered){
+        const clash = bookings.some(b=> b.roomId===r.id && b.date===date && !(e <= b.start || s >= b.end));
+        const status = clash ? `<span class="status busy">Sibuk</span>` : `<span class="status ok">Tersedia</span>`;
+        html += `<tr><td>${r.name}</td><td>${r.capacity}</td><td>${r.fasilitas.join(', ')}</td><td>${status}</td></tr>`;
+      }
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }
+
+    el('#refreshRooms').addEventListener('click', renderRooms);
+    el('#searchRoom').addEventListener('input', renderRooms);
+    el('#minCap').addEventListener('input', renderRooms);
+    el('#checkDate').addEventListener('change', renderRooms);
+    el('#checkStart').addEventListener('change', renderRooms);
+    el('#checkEnd').addEventListener('change', renderRooms);
+
+    // ===== BOOKING =====
+    function fillRoomOptions(){
+      const sel = el('#bkRoom'); sel.innerHTML='';
+      for(const r of getRooms()){
+        const opt = document.createElement('option');
+        opt.value = r.id; opt.textContent = r.name + ` (cap ${r.capacity})`;
+        sel.appendChild(opt);
+      }
+      if(!el('#bkDate').value) el('#bkDate').value = todayISO();
+    }
+
+    function renderMyBookings(){
+      const mine = getBookings().filter(b=> currentUser && b.by===currentUser.username);
+      const wrap = el('#myBookings');
+      if(mine.length===0){ wrap.innerHTML = `<p class="empty">Belum ada reservasi.</p>`; return; }
+      let html = `<table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Ruangan</th><th>Keperluan</th><th></th></tr></thead><tbody>`;
+      const rooms = getRooms();
+      for(const b of mine){
+        const r = rooms.find(x=>x.id===b.roomId);
+        html += `<tr><td>${b.date}</td><td>${fmtTime(b.start)}–${fmtTime(b.end)}</td><td>${r? r.name:'?'}</td><td>${b.purpose||'-'}</td><td><button class="btn outline" data-cancel="${b.id}">Batalkan</button></td></tr>`
+      }
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-cancel]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.cancel; const all = getBookings().filter(x=>x.id!==id); saveBookings(all); renderMyBookings(); renderRooms(); renderAllBookings(); showToast('Reservasi dibatalkan');
+        });
+      });
+    }
+
+    el('#submitBooking').addEventListener('click', ()=>{
+      const roomId = el('#bkRoom').value;
+      const date = el('#bkDate').value; const start = el('#bkStart').value; const end = el('#bkEnd').value; const purpose = el('#bkPurpose').value.trim();
+      if(!roomId || !date || !start || !end){ showToast('Lengkapi data'); return; }
+      if(end <= start){ showToast('Waktu selesai harus lebih besar dari mulai'); return; }
+      // conflict check
+      const bookings = getBookings();
+      const clash = bookings.some(b=> b.roomId===roomId && b.date===date && !(end <= b.start || start >= b.end));
+      if(clash){ showToast('Jadwal bentrok. Pilih waktu lain.'); return; }
+      bookings.push({ id:crypto.randomUUID(), roomId, date, start, end, by: currentUser.username, userRole: currentUser.role, purpose });
+      saveBookings(bookings);
+      renderMyBookings(); renderRooms(); renderAllBookings();
+      showToast('Pemesanan tersimpan');
+    });
+
+    // ===== MANAGE ROOMS (ADMIN) =====
+    function renderManageRooms(){
+      const rooms = getRooms();
+      if(rooms.length===0){ el('#manageRooms').innerHTML = `<p class="empty">Belum ada ruangan.</p>`; return; }
+      let html = `<table><thead><tr><th>Ruangan</th><th>Kapasitas</th><th>Fasilitas</th><th></th></tr></thead><tbody>`;
+      for(const r of rooms){
+        html += `<tr><td>${r.name}</td><td>${r.capacity}</td><td>${r.fasilitas.join(', ')}</td><td>
+          <button class="btn outline" data-edit="${r.id}">Edit</button>
+          <button class="btn danger" data-del="${r.id}">Hapus</button>
+        </td></tr>`
+      }
+      html += `</tbody></table>`;
+      const wrap = el('#manageRooms'); wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-edit]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.edit; const r = getRooms().find(x=>x.id===id);
+          if(!r) return; el('#rmName').value = r.name; el('#rmCap').value = r.capacity; el('#rmFac').value = r.fasilitas.join(', ');
+          el('#addRoom').dataset.editing = id; showToast('Mode edit ruangan');
+        });
+      });
+      wrap.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.del; const rooms = getRooms().filter(x=>x.id!==id); saveRooms(rooms);
+          // also remove bookings for that room
+          const b = getBookings().filter(x=>x.roomId!==id); saveBookings(b);
+          renderManageRooms(); renderRooms(); fillRoomOptions(); renderAllBookings(); showToast('Ruangan dihapus');
+        });
+      });
+      fillRoomOptions();
+    }
+
+    el('#addRoom').addEventListener('click', ()=>{
+      const name = el('#rmName').value.trim(); const cap = parseInt(el('#rmCap').value||'0',10);
+      const fac = el('#rmFac').value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!name || !cap){ showToast('Nama & kapasitas wajib diisi'); return; }
+      const rooms = getRooms();
+      const editing = el('#addRoom').dataset.editing;
+      if(editing){
+        const idx = rooms.findIndex(r=>r.id===editing); if(idx>=0){ rooms[idx].name=name; rooms[idx].capacity=cap; rooms[idx].fasilitas=fac; }
+        delete el('#addRoom').dataset.editing; showToast('Ruangan diperbarui');
+      } else {
+        rooms.push({id:crypto.randomUUID(), name, capacity:cap, fasilitas:fac}); showToast('Ruangan ditambahkan');
+      }
+      saveRooms(rooms); renderManageRooms(); renderRooms(); fillRoomOptions();
+      el('#rmName').value=''; el('#rmCap').value='30'; el('#rmFac').value='';
+    });
+
+    el('#resetSeed').addEventListener('click', ()=>{
+      localStorage.removeItem('SIMK_rooms'); localStorage.removeItem('SIMK_bookings'); seedIfEmpty(); renderManageRooms(); renderRooms(); fillRoomOptions(); renderAllBookings(); showToast('Data demo sudah di-reset');
+    });
+
+    // ===== ADMIN – ALL BOOKINGS =====
+    function renderAllBookings(){
+      if(!currentUser || currentUser.role!=='Admin'){ el('#allBookings').innerHTML=''; return; }
+      const all = getBookings();
+      const rooms = getRooms();
+      if(all.length===0){ el('#allBookings').innerHTML = `<p class="empty">Belum ada pemesanan.</p>`; return; }
+      let html = `<table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Ruangan</th><th>Oleh</th><th>Keperluan</th><th></th></tr></thead><tbody>`;
+      for(const b of all){
+        const r = rooms.find(x=>x.id===b.roomId);
+        html += `<tr><td>${b.date}</td><td>${b.start}–${b.end}</td><td>${r? r.name:'?'}</td><td>${b.by} <span class="muted">(${b.userRole})</span></td><td>${b.purpose||'-'}</td><td><button class="btn outline" data-cancel-admin="${b.id}">Batalkan</button></td></tr>`
+      }
+      html += `</tbody></table>`;
+      const wrap = el('#allBookings'); wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-cancel-admin]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.cancelAdmin; const n = getBookings().filter(x=>x.id!==id); saveBookings(n); renderAllBookings(); renderRooms(); showToast('Pemesanan dibatalkan (admin)');
+        });
+      });
+    }
+
+    // ===== INIT =====
+    seedIfEmpty();
+    el('#checkDate').value = todayISO();
+    loadSession();
+    // default render for unauthenticated state (list still accessible only after login)
+
+  </script>
+</body>
+</html>

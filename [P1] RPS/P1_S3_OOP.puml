@@ -1,0 +1,21 @@
+@startuml OOP
+' ===========================================================
+' Class Diagram OOP: Perhitungan Luas Segitiga
+' ===========================================================
+
+class Segitiga {
+    - alas : double
+    - tinggi : double
+    --
+    + Segitiga(alas: double, tinggi: double)
+    + setAlas(a: double)
+    + setTinggi(t: double)
+    + hitungLuas() : double
+}
+
+class MainApp {
+    + main()
+}
+
+MainApp --> Segitiga : "membuat & gunakan"
+@enduml

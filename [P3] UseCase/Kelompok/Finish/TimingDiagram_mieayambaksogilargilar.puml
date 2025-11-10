@@ -1,0 +1,30 @@
+@startuml
+title **Timing Diagram - Waktu Proses Pemesanan**
+
+robust "Pelanggan" as P
+robust "Sistem" as S
+robust "Kasir" as K
+
+@0
+P is "Login"
+S is "Menunggu Input"
+K is "Idle"
+
+@10
+P is "Memesan"
+S is "Memproses Pesanan"
+
+@20
+K is "Menyiapkan Pesanan"
+S is "Menunggu Konfirmasi"
+
+@30
+K is "Pesanan Dikirim"
+S is "Pesanan Diterima"
+P is "Menunggu Pesanan"
+
+@40
+P is "Pesanan Diterima"
+K is "Selesai"
+
+@enduml

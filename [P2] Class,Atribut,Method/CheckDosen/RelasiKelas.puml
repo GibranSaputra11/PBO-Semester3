@@ -1,0 +1,18 @@
+@startuml RelasiKelas
+title UML Class Diagram - Sistem Perpustakaan
+
+class Buku {
+  - judul : string
+  - pengarang : string
+  + tampilInfo() : void
+}
+
+class Anggota {
+  - nama : string
+  - id_anggota : int
+  + pinjamBuku(b : Buku) : void
+}
+
+Anggota --> Buku : meminjam
+
+@enduml

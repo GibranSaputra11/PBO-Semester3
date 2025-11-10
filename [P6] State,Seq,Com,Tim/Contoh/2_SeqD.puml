@@ -1,0 +1,16 @@
+@startuml
+actor Mahasiswa
+participant Frontend
+participant Backend
+participant PaymentGateway
+participant DB
+
+Mahasiswa -> Frontend : klik 'Bayar'
+Frontend -> Backend : POST /payment
+Backend -> DB : createTransaction()
+Backend -> PaymentGateway : createTransaction()
+PaymentGateway --> Backend : status = success
+Backend -> DB : updateTransaction(status)
+Backend --> Frontend : 200 OK
+Frontend --> Mahasiswa : tampilkan bukti
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+[*] --> Draft
+Draft --> Submitted : submitForm()
+Submitted --> UnderReview : validateDocuments()
+UnderReview --> PaymentPending : approved()
+UnderReview --> Rejected : rejected()
+PaymentPending --> Completed : pay()
+Completed --> [*]
+@enduml

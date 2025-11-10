@@ -1,0 +1,36 @@
+@startuml UseCaseDiagram
+!theme toy
+title 3. Diagram Use Case (Kasir & Pelanggan)
+
+left to right direction
+
+actor Pelanggan
+actor Kasir
+
+rectangle "Sistem POS Mie Bakso" {
+' Use Cases Pelanggan
+usecase UC1 as "Membuat Pesanan Makanan"
+usecase UC2 as "Mencetak Struk Pesanan"
+
+' Use Cases Kasir (Staf)
+usecase UC3 as "Login Sistem"
+usecase UC4 as "Konfirmasi Pesanan"
+usecase UC5 as "Melakukan Pembayaran"
+usecase UC6 as "Mengelola Status Menu"
+usecase UC7 as "Melihat Laporan Penjualan"
+usecase UC8 as "Logout Sistem"
+
+
+}
+
+' Relasi
+Pelanggan --> UC1
+UC1 .> UC2 : include
+
+Kasir --> UC3
+UC3 --> UC4 : include
+UC3 --> UC5 : include
+UC3 --> UC6 : include
+UC3 --> UC7 : include
+Kasir --> UC8
+@enduml

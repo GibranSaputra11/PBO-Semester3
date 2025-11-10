@@ -1,0 +1,14 @@
+@startuml
+' === Timing Diagram (compatible version) ===
+participant Backend
+participant PaymentGateway
+
+== t=0s ==
+Backend -> PaymentGateway : createPayment()
+
+== t=5s ==
+PaymentGateway --> Backend : status = "processing"
+
+== t=10s ==
+PaymentGateway --> Backend : status = "success"
+@enduml

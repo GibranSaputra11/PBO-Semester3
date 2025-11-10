@@ -1,0 +1,19 @@
+@startuml
+title **Sequence Diagram - Proses Pembayaran Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar**
+
+actor Pelanggan
+participant "Aplikasi Pemesanan" as Frontend
+participant "Server Warung Gilar Gilar" as Backend
+participant "Gateway Pembayaran" as PaymentGateway
+participant "Database" as DB
+
+Pelanggan -> Frontend : klik 'Bayar Pesanan'
+Frontend -> Backend : POST /pembayaran
+Backend -> DB : createTransaksiPesanan()
+Backend -> PaymentGateway : requestPembayaran(totalTagihan)
+PaymentGateway --> Backend : status = success / failed
+Backend -> DB : updateStatusTransaksi(status)
+Backend --> Frontend : respon 200 OK (status pembayaran)
+Frontend --> Pelanggan : tampilkan hasil pembayaran\n(Berhasil / Gagal)
+
+@enduml

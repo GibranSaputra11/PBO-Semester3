@@ -1,0 +1,44 @@
+@startuml sawah
+title Sistem Pemantauan Tanaman Pertanian
+
+'=== Classes ==='
+class Tanaman {
+  - nama: String
+  - usia: int
+  - kelembapanTanah: double
+  - jenisTanaman: String
+  - petugas: Petugas
+  + tampilInfo(): void
+  + siram(): void
+  + pupuk(): void
+}
+
+class Padi {
+  + siram(): void
+  + pupuk(): void
+}
+
+class Jagung {
+  + siram(): void
+  + pupuk(): void
+}
+
+class Petugas {
+  - nama: String
+  - tugas: String
+  + tampilInfo(): void
+}
+
+class Kebun {
+  - daftarTanaman: List<Tanaman>
+  + tambahTanaman(t: Tanaman): void
+  + tampilSemua(): void
+}
+
+'=== Relationships ==='
+Tanaman "1" *-- "1" Petugas : dikelola oleh >
+Kebun "1" *-- "0..*" Tanaman : berisi >
+Tanaman <|-- Padi
+Tanaman <|-- Jagung
+
+@enduml

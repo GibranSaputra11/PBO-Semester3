@@ -1,0 +1,13 @@
+@startuml
+title **Interaction Overview Diagram - Pemesanan Lengkap**
+
+start
+:Login;
+:Melihat Menu;
+:Memilih Makanan;
+:Melakukan Pembayaran;
+:Konfirmasi Kasir;
+:Pesanan Dikirim;
+stop
+
+@enduml

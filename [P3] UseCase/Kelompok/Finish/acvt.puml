@@ -1,0 +1,70 @@
+@startuml
+title Aktivitas Pelanggan - Sistem Pemesanan Warung Mie Bakso Gilar Gilar
+
+partition "Pelanggan" {
+  start
+  :Buka sistem pemesanan online;
+  :Melihat daftar menu (nama, harga, status tersedia);
+  :Isi formulir pemesanan (pilih menu, jumlah, total harga);
+  :Kirim data pesanan ke sistem;
+}
+
+partition "Sistem Warung" {
+  :Terima data pesanan;
+  :Validasi ketersediaan menu dan data pesanan;
+  if (Data lengkap dan menu tersedia?) then (ya)
+    :Simpan pesanan dengan status = "Menunggu Konfirmasi";
+    :Tampilkan ringkasan pesanan ke pelanggan;
+  else (tidak)
+    :Kirim pesan error ke pelanggan\n(minta perbaikan data/menu);
+    stop
+  endif
+}
+
+partition "Kasir" {
+  :Melihat daftar pesanan baru;
+  :Mengonfirmasi pesanan pelanggan;
+  :Ubah status pesanan = "Menunggu Pembayaran";
+}
+
+partition "Pelanggan" {
+  :Melakukan pembayaran sesuai total harga;
+  :Kirim bukti pembayaran ke sistem;
+}
+
+partition "Sistem Warung" {
+  :Generate kode pembayaran unik;
+  :Verifikasi bukti pembayaran;
+  if (Pembayaran valid?) then (ya)
+    :Ubah status pesanan = "Selesai";
+    :Generate struk pemesanan;
+    :Kirim struk ke pelanggan;
+  else (tidak)
+    :Kirim pesan gagal verifikasi ke pelanggan;
+  endif
+  stop
+}
+@enduml
+
+
+@startuml
+title Aktivitas Kasir - Sistem Pemesanan Warung Mie Bakso Gilar Gilar
+
+partition "Kasir" {
+  start
+  :Login ke sistem kasir;
+  :Melihat daftar pesanan baru;
+  :Mengonfirmasi pesanan pelanggan;
+  :Memproses pembayaran dan verifikasi;
+  :Mengelola menu (ubah status menu, tambah menu, hapus menu);
+  :Melihat laporan penjualan harian/bulanan;
+  :Logout dari sistem;
+  stop
+}
+
+partition "Sistem Warung" {
+  :Menyimpan log aktivitas kasir;
+  :Menyimpan setiap perubahan menu;
+  :Menyimpan status transaksi & laporan;
+}
+@enduml

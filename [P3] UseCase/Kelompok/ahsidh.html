@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Mie Bakso Gilar Gilar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Light background */
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #E53E3E; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #f0f0f0; }
+        
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div id="app" class="min-h-screen flex flex-col items-center">
+        <!-- Header -->
+        <header class="w-full bg-white shadow-md p-4 sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="App.navigate('homepage')">
+                    <span class="text-3xl text-red-600">🍜</span>
+                    <h1 class="text-xl font-extrabold text-gray-800">GILAR GILAR</h1>
+                </div>
+                <div id="nav-actions" class="flex space-x-4">
+                    <!-- Nav actions rendered dynamically -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="content-area" class="w-full max-w-4xl p-4 flex-grow"></main>
+
+        <!-- Loading Indicator / Modal Area -->
+        <div id="loading" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white p-4 rounded-xl shadow-2xl flex items-center space-x-3">
+                <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-red-600"></div>
+                <span class="text-gray-700 font-medium">Memuat data...</span>
+            </div>
+        </div>
+
+        <!-- Message Box/Modal -->
+        <div id="message-box" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full">
+                <h3 id="message-title" class="text-lg font-bold text-gray-800 mb-2">Pesan</h3>
+                <p id="message-text" class="text-gray-600 mb-4"></p>
+                <button onclick="document.getElementById('message-box').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition duration-200">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            updateDoc, 
+            onSnapshot, 
+            collection, 
+            query, 
+            orderBy, 
+            addDoc, 
+            serverTimestamp,
+            getDoc,
+            where
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- GLOBAL SETUP (MANDATORY) ---
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        setLogLevel('Debug');
+        
+        // --- APP STATE AND CORE LOGIC (Wrapped in App object) ---
+        window.App = {
+            db: null,
+            auth: null,
+            userId: null,
+            isAuthReady: false,
+            currentPage: 'homepage',
+            
+            // Data stores (Reactively updated via onSnapshot)
+            menuItems: [],
+            orders: [],
+
+            // Hardcoded Cashier for simple demo
+            CASHIER_USER: {
+                username: 'asep',
+                password: '123',
+                nama: 'Asep',
+                role: 'Kasir',
+                uid: 'kasir-uid-123' 
+            },
+
+            // --- UI UTILITIES ---
+            showLoading: (show) => {
+                document.getElementById('loading').classList.toggle('hidden', !show);
+            },
+            showMessage: (title, message) => {
+                document.getElementById('message-title').innerText = title;
+                document.getElementById('message-text').innerText = message;
+                document.getElementById('message-box').classList.remove('hidden');
+            },
+            formatRupiah: (number) => {
+                return 'Rp ' + (number || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            },
+            
+            // --- FIREBASE INITIALIZATION & AUTH ---
+            initFirebase: async () => {
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    App.db = getFirestore(app);
+                    App.auth = getAuth(app);
+                    
+                    onAuthStateChanged(App.auth, async (user) => {
+                        if (user) {
+                            App.userId = user.uid;
+                            console.log('User authenticated. UID:', App.userId);
+                            
+                            // 1. Setup listeners (requires user context, even anonymous)
+                            App.setupListeners();
+                            
+                        } else {
+                            // Initial sign-in logic
+                            if (initialAuthToken) {
+                                await signInWithCustomToken(App.auth, initialAuthToken);
+                            } else {
+                                await signInAnonymously(App.auth);
+                            }
+                        }
+                        
+                        // FIX: Ensure seeding only runs after initial auth is established
+                        if (!App.isAuthReady) {
+                             // Set up initial hardcoded menu if the menu collection is empty (first run)
+                             await App.checkAndSeedMenu(); 
+                        }
+
+                        App.isAuthReady = true;
+                        App.renderUI(); 
+                    });
+
+
+                } catch (error) {
+                    console.error("Firebase Initialization Error:", error);
+                    App.showMessage("Kesalahan Sistem", "Gagal memuat layanan data. Cek koneksi internet atau konfigurasi.");
+                }
+            },
+            
+            checkAndSeedMenu: async () => {
+                const menuRef = collection(App.db, 'artifacts', appId, 'public', 'data', 'menu');
+                // FIX: Gunakan getDoc dengan try/catch untuk mencegah error permissions menghentikan aplikasi
+                let menuSnapshot;
+                try {
+                    menuSnapshot = await getDoc(doc(menuRef, 'menu_seed_check'));
+                } catch(e) {
+                    console.error("Failed to read menu_seed_check:", e);
+                    return; // Abort seeding if initial read fails (likely due to permissions)
+                }
+
+                if (!menuSnapshot.exists()) {
+                    console.log("Seeding initial menu data...");
+                    const initialMenu = [
+                        { nama_menu: "Mie Ayam Original", harga: 12000, status: "Tersedia" },
+                        { nama_menu: "Mie Ayam Bakso", harga: 15000, status: "Tersedia" },
+                        { nama_menu: "Es Teh Manis", harga: 5000, status: "Tersedia" },
+                        { nama_menu: "Bakso Urat Jumbo", harga: 18000, status: "Tersedia" },
+                        { nama_menu: "Es Jeruk Peras", harga: 6000, status: "Tersedia" },
+                    ];
+                    
+                    for (const item of initialMenu) {
+                        // Using addDoc here so Firebase generates unique IDs, preventing conflicts
+                        await addDoc(menuRef, item);
+                    }
+                    // Marker document to prevent re-seeding
+                    await setDoc(doc(menuRef, 'menu_seed_check'), { seeded: true, timestamp: serverTimestamp() });
+                }
+            },
+            
+            // --- FIREBASE LISTENERS ---
+            setupListeners: () => {
+                if (!App.db || !App.isAuthReady) return;
+
+                const menuRef = collection(App.db, 'artifacts', appId, 'public', 'data', 'menu');
+                const ordersRef = collection(App.db, 'artifacts', appId, 'public', 'data', 'orders');
+                
+                // 1. Listen to Menu Changes
+                onSnapshot(query(menuRef, where('status', 'in', ['Tersedia', 'Habis'])), (snapshot) => {
+                    App.menuItems = snapshot.docs
+                        .filter(doc => doc.id !== 'menu_seed_check')
+                        .map(doc => ({ id: doc.id, ...doc.data() }));
+                    
+                    // Sort by name for display consistency
+                    App.menuItems.sort((a, b) => a.nama_menu.localeCompare(b.nama_menu));
+
+                    App.renderUI();
+                    console.log("Menu updated:", App.menuItems.length, "items.");
+                });
+
+                // 2. Listen to Order Changes (Ordered by time)
+                onSnapshot(query(ordersRef, orderBy('timestamp', 'desc')), (snapshot) => {
+                    App.orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    App.renderUI();
+                    console.log("Orders updated:", App.orders.length, "orders.");
+                });
+            },
+
+            // --- NAVIGATION ---
+            navigate: (page, data = null) => {
+                App.currentPage = page;
+                App.currentData = data;
+                App.renderUI();
+            },
+            
+            // --- MAIN RENDER FUNCTION ---
+            renderUI: () => {
+                const contentArea = document.getElementById('content-area');
+                const navActions = document.getElementById('nav-actions');
+
+                // 1. Render Navigation Actions
+                const isCashier = App.userId === App.CASHIER_USER.uid;
+                navActions.innerHTML = '';
+                
+                let buttonsHtml = '';
+                if (App.currentPage !== 'homepage') {
+                    buttonsHtml += `<button onclick="App.navigate('homepage')" class="text-sm font-semibold text-gray-600 hover:text-red-600 transition">Beranda</button>`;
+                }
+
+                if (isCashier) {
+                    buttonsHtml += `<button onclick="App.handleLogout()" class="text-sm font-semibold text-red-600 border border-red-600 px-3 py-1 rounded-full hover:bg-red-50 transition">Logout (${App.CASHIER_USER.nama})</button>`;
+                } else if (App.currentPage !== 'login') {
+                    buttonsHtml += `<button onclick="App.navigate('login')" class="text-sm font-semibold text-gray-600 hover:text-red-600 transition">Staf Login</button>`;
+                    buttonsHtml += `<button onclick="App.navigate('order')" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-1 rounded-full shadow-md transition">Pesan Sekarang</button>`;
+                }
+                navActions.innerHTML = buttonsHtml;
+
+
+                // 2. Render Main Content based on currentPage
+                if (!App.isAuthReady) {
+                    contentArea.innerHTML = `<div class="text-center mt-20 text-gray-500">Menghubungkan ke layanan...</div>`;
+                    return;
+                }
+
+                switch(App.currentPage) {
+                    case 'homepage':
+                        contentArea.innerHTML = App.renderHomepage();
+                        break;
+                    case 'order':
+                        contentArea.innerHTML = App.renderCustomerOrderPage();
+                        break;
+                    case 'login':
+                        contentArea.innerHTML = App.renderLoginPage();
+                        break;
+                    case 'cashier':
+                        contentArea.innerHTML = App.renderCashierDashboard();
+                        break;
+                    default:
+                        App.navigate('homepage');
+                }
+                
+                // 3. Re-render icons after content update
+                lucide.createIcons();
+            },
+
+            // --- VIEW: HOMEPAGE ---
+            renderHomepage: () => {
+                return `
+                    <div class="text-center py-16 bg-red-50 rounded-xl mt-8">
+                        <span class="text-6xl mb-4 block">🍜🔥</span>
+                        <h2 class="text-4xl font-bold text-gray-900 mb-3">Selamat Datang di Gilar Gilar!</h2>
+                        <p class="text-lg text-gray-600 mb-6">Nikmati kehangatan mie ayam dan bakso terbaik di kota.</p>
+                        <button onclick="App.navigate('order')" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                            Lihat Menu & Pesan Sekarang
+                        </button>
+                    </div>
+
+                    <div class="mt-12 grid md:grid-cols-3 gap-6">
+                        <div class="card p-6 bg-white rounded-lg text-center">
+                            <i data-lucide="chef-hat" class="w-8 h-8 text-red-600 mx-auto mb-3"></i>
+                            <h3 class="font-bold text-lg mb-2">Kualitas Terbaik</h3>
+                            <p class="text-sm text-gray-500">Bahan segar, resep turun temurun, cita rasa yang tak terlupakan.</p>
+                        </div>
+                        <div class="card p-6 bg-white rounded-lg text-center">
+                            <i data-lucide="hand-coins" class="w-8 h-8 text-red-600 mx-auto mb-3"></i>
+                            <h3 class="font-bold text-lg mb-2">Harga Bersahabat</h3>
+                            <p class="text-sm text-gray-500">Kenikmatan maksimal dengan harga yang sangat terjangkau.</p>
+                        </div>
+                        <div class="card p-6 bg-white rounded-lg text-center">
+                            <i data-lucide="clock" class="w-8 h-8 text-red-600 mx-auto mb-3"></i>
+                            <h3 class="font-bold text-lg mb-2">Layanan Cepat</h3>
+                            <p class="text-sm text-gray-500">Pemesanan yang mudah dan layanan kasir yang efisien.</p>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            // --- VIEW: CUSTOMER ORDER PAGE ---
+            renderCustomerOrderPage: () => {
+                const availableMenu = App.menuItems.filter(m => m.status === 'Tersedia');
+
+                if (availableMenu.length === 0) {
+                    return `
+                        <div class="text-center mt-20 p-8 border-2 border-dashed border-red-300 rounded-xl">
+                            <i data-lucide="utensils-crossed" class="w-10 h-10 text-red-400 mx-auto mb-4"></i>
+                            <h2 class="text-2xl font-bold text-gray-700 mb-2">Mohon Maaf 🙏</h2>
+                            <p class="text-gray-500">Semua menu saat ini sedang habis atau belum tersedia. Silakan cek lagi nanti!</p>
+                        </div>
+                    `;
+                }
+                
+                // Initialize current order state for the session
+                if (!window.currentOrder) {
+                    window.currentOrder = { name: '', items: {} };
+                }
+
+                // Calculate total
+                let total = 0;
+                for (const itemId in window.currentOrder.items) {
+                    const item = App.menuItems.find(m => m.id === itemId);
+                    if (item) {
+                        total += window.currentOrder.items[itemId] * item.harga;
+                    }
+                }
+                
+                const menuHtml = availableMenu.map(item => `
+                    <div class="card bg-white p-4 rounded-lg flex justify-between items-center mb-4">
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-lg text-gray-800">${item.nama_menu}</h4>
+                            <p class="text-red-600 font-semibold">${App.formatRupiah(item.harga)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="App.updateOrderItem('${item.id}', -1)" class="w-8 h-8 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-full font-bold text-xl transition duration-150">
+                                -
+                            </button>
+                            <span id="qty-${item.id}" class="w-6 text-center font-bold text-gray-800">
+                                ${window.currentOrder.items[item.id] || 0}
+                            </span>
+                            <button onclick="App.updateOrderItem('${item.id}', 1)" class="w-8 h-8 bg-red-600 hover:bg-red-700 text-white rounded-full font-bold text-xl transition duration-150">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                const isOrderReady = total > 0 && window.currentOrder.name.trim().length > 0;
+
+                return `
+                    <div class="mt-8">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">Pesan Menu Kami! 🛒</h2>
+                        
+                        <!-- Menu List -->
+                        <div class="mb-8">
+                            <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">Daftar Menu Tersedia</h3>
+                            ${menuHtml}
+                        </div>
+                        
+                        <!-- Order Summary and Checkout -->
+                        <div class="card p-6 bg-white rounded-xl sticky bottom-0 border-t-4 border-red-600">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Ringkasan Pesanan</h3>
+                            <div class="mb-4">
+                                <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">Nama Pemesan</label>
+                                <input type="text" id="customerName" placeholder="Masukkan nama Anda" value="${window.currentOrder.name}" 
+                                    oninput="window.currentOrder.name = this.value; App.checkOrderValidityAndRenderButton();"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                            </div>
+
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-lg font-bold text-gray-800">Total Harga:</span>
+                                <span id="totalPrice" class="text-2xl font-extrabold text-red-600">${App.formatRupiah(total)}</span>
+                            </div>
+
+                            <button id="checkoutBtn" onclick="App.placeOrder()" 
+                                ${isOrderReady ? '' : 'disabled'}
+                                class="w-full py-3 rounded-lg font-bold text-white transition duration-300 disabled:bg-gray-400 ${isOrderReady ? 'bg-green-600 hover:bg-green-700 shadow-lg' : 'bg-gray-400'}"
+                            >
+                                Proses Pesanan
+                            </button>
+                            <div class="text-xs text-center text-gray-500 mt-2">
+                                Pesanan akan tercatat dan menunggu konfirmasi Kasir.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            // --- CUSTOMER ORDER LOGIC ---
+            checkOrderValidityAndRenderButton: () => {
+                 const name = document.getElementById('customerName')?.value.trim() || window.currentOrder.name;
+                 const totalItems = Object.keys(window.currentOrder.items).length;
+                 const isReady = name.length > 0 && totalItems > 0;
+
+                 const checkoutBtn = document.getElementById('checkoutBtn');
+                 if (checkoutBtn) {
+                    checkoutBtn.disabled = !isReady;
+                    checkoutBtn.classList.remove('bg-green-600', 'hover:bg-green-700', 'bg-gray-400', 'disabled:bg-gray-400');
+                    if (isReady) {
+                        checkoutBtn.classList.add('bg-green-600', 'hover:bg-green-700', 'shadow-lg');
+                    } else {
+                        checkoutBtn.classList.add('bg-gray-400', 'disabled:bg-gray-400');
+                    }
+                 }
+            },
+
+            updateOrderItem: (itemId, change) => {
+                const currentQty = window.currentOrder.items[itemId] || 0;
+                let newQty = currentQty + change;
+                
+                if (newQty < 0) newQty = 0;
+                
+                if (newQty === 0) {
+                    delete window.currentOrder.items[itemId];
+                } else {
+                    window.currentOrder.items[itemId] = newQty;
+                }
+                
+                // Update UI elements dynamically
+                const qtyElement = document.getElementById(`qty-${itemId}`);
+                if (qtyElement) {
+                    qtyElement.innerText = newQty;
+                }
+                
+                // Recalculate and update total display
+                let newTotal = 0;
+                for (const id in window.currentOrder.items) {
+                    const item = App.menuItems.find(m => m.id === id);
+                    if (item) {
+                        newTotal += window.currentOrder.items[id] * item.harga;
+                    }
+                }
+                const totalPriceElement = document.getElementById('totalPrice');
+                if (totalPriceElement) {
+                    totalPriceElement.innerText = App.formatRupiah(newTotal);
+                }
+
+                // Check and update button state
+                App.checkOrderValidityAndRenderButton();
+            },
+
+            isOrderValid: () => {
+                const name = document.getElementById('customerName')?.value.trim() || window.currentOrder.name;
+                const totalItems = Object.keys(window.currentOrder.items).length;
+                return name.length > 0 && totalItems > 0;
+            },
+            
+            placeOrder: async () => {
+                const name = document.getElementById('customerName').value.trim();
+                const items = window.currentOrder.items;
+
+                if (!App.isOrderValid()) {
+                    App.showMessage("Perhatian", "Nama pemesan tidak boleh kosong dan minimal harus ada satu item pesanan.");
+                    return;
+                }
+
+                App.showLoading(true);
+                
+                const orderItems = Object.entries(items).map(([itemId, jumlah]) => {
+                    const menu = App.menuItems.find(m => m.id === itemId);
+                    // Pengecekan keamanan: Pastikan item menu ada dan punya harga
+                    if (!menu || !menu.harga) {
+                         throw new Error("Invalid menu item selected.");
+                    }
+                    return {
+                        itemId: itemId,
+                        nama_menu: menu.nama_menu,
+                        harga: menu.harga,
+                        jumlah: jumlah,
+                        subtotal: menu.harga * jumlah
+                    };
+                });
+                
+                const totalHarga = orderItems.reduce((sum, item) => sum + item.subtotal, 0);
+
+                const newOrder = {
+                    nama_pemesan: name,
+                    items: orderItems,
+                    total_harga: totalHarga,
+                    status: "Menunggu Konfirmasi",
+                    timestamp: serverTimestamp(),
+                    pemesan_id: App.userId, // Anonymous ID
+                };
+
+                try {
+                    const ordersRef = collection(App.db, 'artifacts', appId, 'public', 'data', 'orders');
+                    await addDoc(ordersRef, newOrder);
+                    
+                    // Reset order state
+                    window.currentOrder = { name: '', items: {} };
+                    
+                    App.showLoading(false);
+                    App.showMessage("Pesanan Berhasil! 🎉", 
+                        `Pesanan Anda atas nama **${name}** telah dicatat. Total: **${App.formatRupiah(totalHarga)}**. 
+                        Mohon tunggu konfirmasi dari Kasir.`
+                    );
+                    App.navigate('homepage'); // Redirect back to homepage after successful order
+
+                } catch (error) {
+                    App.showLoading(false);
+                    console.error("Error placing order:", error);
+                    App.showMessage("Gagal", "Terjadi kesalahan saat menyimpan pesanan. Pastikan koneksi dan izin Firestore sudah benar.");
+                }
+            },
+            
+            // --- VIEW: LOGIN PAGE ---
+            renderLoginPage: () => {
+                return `
+                    <div class="max-w-md mx-auto mt-16 p-8 bg-white rounded-xl card border-t-4 border-red-600">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Login Staf/Kasir</h2>
+                        <form id="loginForm">
+                            <div class="mb-4">
+                                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                                <div class="relative">
+                                    <i data-lucide="user" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" id="username" name="username" placeholder="Masukkan username" value="${App.CASHIER_USER.username}"
+                                        class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                <div class="relative">
+                                    <i data-lucide="lock" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="password" id="password" name="password" placeholder="Masukkan password" value="${App.CASHIER_USER.password}"
+                                        class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="App.handleLogin()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg transition duration-300">
+                                MASUK
+                            </button>
+                        </form>
+                    </div>
+                `;
+            },
+            
+            // --- LOGIN/LOGOUT LOGIC ---
+            handleLogin: async () => {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (username === App.CASHIER_USER.username && password === App.CASHIER_USER.password) {
+                    App.showLoading(true);
+                    
+                    try {
+                        // **SIMULASI LOGIN KASIR**
+                        // Kita hanya mengupdate App.userId ke UID kasir hardcoded untuk membuka dashboard.
+                        App.userId = App.CASHIER_USER.uid;
+                        
+                        // Perlu memicu listener untuk memuat ulang data dengan hak akses "kasir"
+                        App.setupListeners();
+                        
+                        App.showLoading(false);
+                        App.showMessage("Selamat Datang!", `Selamat datang, ${App.CASHIER_USER.nama} (Kasir)!`);
+                        App.navigate('cashier');
+
+                    } catch (error) {
+                        App.showLoading(false);
+                        console.error("Login Error:", error);
+                        App.showMessage("Login Gagal", "Terjadi kesalahan saat autentikasi. Coba lagi.");
+                    }
+                } else {
+                    App.showMessage("Login Gagal", "Username atau Password salah.");
+                }
+            },
+
+            handleLogout: async () => {
+                App.showLoading(true);
+                try {
+                    // Sign out the current user (Kasir)
+                    await App.auth.signOut();
+                    
+                    // Re-sign in anonymously (for customer features)
+                    await signInAnonymously(App.auth);
+
+                    App.userId = null;
+                    App.showLoading(false);
+                    App.showMessage("Logout Berhasil", "Anda telah keluar dari mode Kasir.");
+                    App.navigate('homepage');
+                } catch (error) {
+                    App.showLoading(false);
+                    console.error("Logout Error:", error);
+                    App.showMessage("Gagal Logout", "Terjadi kesalahan saat keluar.");
+                }
+            },
+            
+            // --- VIEW: CASHIER DASHBOARD ---
+            renderCashierDashboard: () => {
+                const isCashier = App.userId === App.CASHIER_USER.uid;
+                if (!isCashier) {
+                    // Safety check
+                    return `<div class="text-center mt-20 text-red-500">Akses Ditolak. Silakan Login sebagai Kasir.</div>`;
+                }
+
+                // Split orders by status
+                const waitingOrders = App.orders.filter(p => p.status === "Menunggu Konfirmasi");
+                const processingOrders = App.orders.filter(p => p.status === "Diproses");
+                const completedOrders = App.orders.filter(p => p.status === "Selesai/Dibayar");
+
+                const renderOrderList = (list, title, type) => {
+                    if (list.length === 0) {
+                        return `<p class="text-gray-500 italic p-4">Tidak ada pesanan berstatus ${title}.</p>`;
+                    }
+                    
+                    return list.map((p, index) => `
+                        <div class="card bg-white p-4 rounded-lg mb-3 border-l-4 ${type === 'waiting' ? 'border-yellow-500' : type === 'processing' ? 'border-blue-500' : 'border-green-500'}">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-sm text-gray-500">#${p.id.substring(0, 8)}</p>
+                                    <h4 class="font-bold text-lg text-gray-800">${p.nama_pemesan}</h4>
+                                </div>
+                                <span class="text-xl font-extrabold ${type === 'waiting' ? 'text-yellow-600' : 'text-blue-600'}">${App.formatRupiah(p.total_harga)}</span>
+                            </div>
+                            <ul class="list-disc ml-4 text-sm text-gray-600 my-2">
+                                ${p.items.map(item => `<li>${item.nama_menu} x${item.jumlah} (${App.formatRupiah(item.subtotal)})</li>`).join('')}
+                            </ul>
+                            <div class="mt-3 pt-3 border-t flex space-x-2">
+                                ${p.status === 'Menunggu Konfirmasi' ? 
+                                    `<button onclick="App.updateOrderStatus('${p.id}', 'Diproses')" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold py-2 rounded-lg transition duration-200">
+                                        Konfirmasi
+                                    </button>` 
+                                    : ''
+                                }
+                                ${p.status === 'Diproses' ? 
+                                    `<button onclick="App.updateOrderStatus('${p.id}', 'Selesai/Dibayar')" class="flex-1 bg-green-500 hover:bg-green-600 text-white text-sm font-semibold py-2 rounded-lg transition duration-200">
+                                        Bayar/Selesaikan
+                                    </button>` 
+                                    : ''
+                                }
+                            </div>
+                        </div>
+                    `).join('');
+                };
+
+                const renderMenuItemManagement = () => {
+                    return App.menuItems.map(item => `
+                        <div class="card bg-white p-4 rounded-lg flex justify-between items-center mb-3">
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-lg text-gray-800">${item.nama_menu}</h4>
+                                <p class="text-gray-500">${App.formatRupiah(item.harga)}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="font-semibold px-3 py-1 rounded-full text-sm ${item.status === 'Tersedia' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    ${item.status}
+                                </span>
+                                <button onclick="App.toggleMenuStatus('${item.id}', '${item.status}')" class="text-sm text-red-600 hover:text-red-800 transition">
+                                    <i data-lucide="${item.status === 'Tersedia' ? 'circle-slash' : 'check-circle'}" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                };
+
+                const totalSales = completedOrders.reduce((sum, p) => sum + p.total_harga, 0);
+
+                return `
+                    <div class="mt-8">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center space-x-2">
+                            <i data-lucide="layout-dashboard" class="w-7 h-7 text-red-600"></i>
+                            <span>Dashboard Kasir (${App.CASHIER_USER.nama})</span>
+                        </h2>
+
+                        <!-- Sales Summary -->
+                        <div class="card bg-red-600 text-white p-6 rounded-xl mb-6 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-light">Total Penjualan Selesai</p>
+                                <h3 class="text-3xl font-extrabold mt-1">${App.formatRupiah(totalSales)}</h3>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-light">Pesanan Selesai</p>
+                                <h3 class="text-3xl font-extrabold mt-1">${completedOrders.length}</h3>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Order Management -->
+                            <div class="col-span-1">
+                                <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2 flex items-center space-x-2">
+                                    <i data-lucide="list-checks" class="w-5 h-5 text-blue-500"></i>
+                                    <span>Manajemen Pesanan</span>
+                                </h3>
+                                
+                                <!-- Tabbed Order View -->
+                                <div id="order-tabs">
+                                    <div class="flex border-b mb-4">
+                                        <button onclick="App.showOrderTab('waiting')" 
+                                                id="tab-waiting"
+                                                class="tab-button text-sm font-semibold p-2 border-b-2 border-red-600 text-red-600 transition">
+                                            Menunggu Konfirmasi (${waitingOrders.length})
+                                        </button>
+                                        <button onclick="App.showOrderTab('processing')"
+                                                id="tab-processing"
+                                                class="tab-button text-sm font-semibold p-2 border-b-2 border-transparent text-gray-500 hover:text-red-600 transition">
+                                            Siap Bayar (${processingOrders.length})
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="waiting-orders" class="space-y-3">
+                                        ${renderOrderList(waitingOrders, 'Menunggu Konfirmasi', 'waiting')}
+                                    </div>
+                                    <div id="processing-orders" class="space-y-3 hidden">
+                                        ${renderOrderList(processingOrders, 'Diproses', 'processing')}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Menu Management & Add Menu Feature -->
+                            <div class="col-span-1">
+                                <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2 flex items-center space-x-2">
+                                    <i data-lucide="utensils" class="w-5 h-5 text-red-500"></i>
+                                    <span>Kelola Status & Tambah Menu</span>
+                                </h3>
+                                
+                                <!-- Form Tambah Menu Baru -->
+                                <div class="card bg-red-50 p-4 rounded-xl mb-6 border-b-2 border-red-400">
+                                    <h4 class="font-bold text-gray-800 mb-2">Tambah Menu Baru</h4>
+                                    <input type="text" id="newMenuName" placeholder="Nama Menu (cth: Mie Jumbo Spesial)"
+                                           class="w-full px-3 py-2 border rounded-lg mb-2 focus:ring-red-500 focus:border-red-500">
+                                    <input type="number" id="newMenuPrice" placeholder="Harga (cth: 25000)"
+                                           class="w-full px-3 py-2 border rounded-lg mb-3 focus:ring-red-500 focus:border-red-500">
+                                    <button onclick="App.addNewMenuItem()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition duration-200 flex items-center justify-center">
+                                        <i data-lucide="plus-circle" class="w-5 h-5 mr-2"></i> Tambah Menu
+                                    </button>
+                                </div>
+
+                                <div class="space-y-3">
+                                    ${renderMenuItemManagement()}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+            },
+            
+            showOrderTab: (tab) => {
+                const tabs = ['waiting', 'processing'];
+                tabs.forEach(t => {
+                    const content = document.getElementById(`${t}-orders`);
+                    const button = document.getElementById(`tab-${t}`);
+                    if (content && button) {
+                        if (t === tab) {
+                            content.classList.remove('hidden');
+                            button.classList.add('border-red-600', 'text-red-600');
+                            button.classList.remove('border-transparent', 'text-gray-500');
+                        } else {
+                            content.classList.add('hidden');
+                            button.classList.remove('border-red-600', 'text-red-600');
+                            button.classList.add('border-transparent', 'text-gray-500');
+                        }
+                    }
+                });
+            },
+
+            // --- CASHIER ACTIONS (Firestore Writes) ---
+            updateOrderStatus: async (orderId, newStatus) => {
+                App.showLoading(true);
+                try {
+                    const orderDocRef = doc(App.db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
+                    await updateDoc(orderDocRef, { 
+                        status: newStatus,
+                        updated_by: App.userId,
+                        updated_at: serverTimestamp()
+                    });
+                    
+                    App.showLoading(false);
+                    let title = newStatus === 'Diproses' ? 'Konfirmasi Berhasil' : 'Pembayaran Berhasil';
+                    let message = newStatus === 'Diproses' 
+                        ? `Pesanan #${orderId.substring(0, 8)} telah **dikonfirmasi** dan siap diproses.`
+                        : `Pesanan #${orderId.substring(0, 8)} telah **dibayar** dan selesai.`;
+                    
+                    App.showMessage(title, message);
+
+                } catch (error) {
+                    App.showLoading(false);
+                    console.error("Error updating order status:", error);
+                    App.showMessage("Gagal", "Terjadi kesalahan saat memperbarui status pesanan.");
+                }
+            },
+
+            toggleMenuStatus: async (itemId, currentStatus) => {
+                App.showLoading(true);
+                const newStatus = currentStatus === 'Tersedia' ? 'Habis' : 'Tersedia';
+                
+                // Mendapatkan nama menu untuk pesan yang lebih jelas
+                const menuItem = App.menuItems.find(m => m.id === itemId);
+                const menuName = menuItem ? menuItem.nama_menu : itemId;
+
+                try {
+                    const itemDocRef = doc(App.db, 'artifacts', appId, 'public', 'data', 'menu', itemId);
+                    await updateDoc(itemDocRef, { 
+                        status: newStatus,
+                        updated_at: serverTimestamp()
+                    });
+
+                    App.showLoading(false);
+                    // Menggunakan nama menu yang sebenarnya
+                    App.showMessage("Status Diperbarui", `Menu **${menuName}** diubah menjadi **${newStatus}**.`);
+
+                } catch (error) {
+                    App.showLoading(false);
+                    console.error("Error updating menu status:", error);
+                    App.showMessage("Gagal", "Terjadi kesalahan saat memperbarui status menu.");
+                }
+            },
+
+            // --- NEW FEATURE: ADD NEW MENU ITEM ---
+            addNewMenuItem: async () => {
+                const nameInput = document.getElementById('newMenuName');
+                const priceInput = document.getElementById('newMenuPrice');
+
+                const nama_menu = nameInput.value.trim();
+                const harga = parseInt(priceInput.value, 10);
+
+                if (!nama_menu || isNaN(harga) || harga <= 0) {
+                    App.showMessage("Validasi Gagal", "Nama menu dan Harga harus diisi dengan angka positif yang valid.");
+                    return;
+                }
+
+                App.showLoading(true);
+                try {
+                    const menuRef = collection(App.db, 'artifacts', appId, 'public', 'data', 'menu');
+                    // Menggunakan addDoc agar Firebase membuat ID unik untuk menu baru
+                    await addDoc(menuRef, {
+                        nama_menu: nama_menu,
+                        harga: harga,
+                        status: "Tersedia",
+                        created_at: serverTimestamp()
+                    });
+
+                    // Clear input fields
+                    nameInput.value = '';
+                    priceInput.value = '';
+                    
+                    App.showLoading(false);
+                    App.showMessage("Berhasil", `Menu **${nama_menu}** (${App.formatRupiah(harga)}) berhasil ditambahkan!`);
+                } catch (error) {
+                    App.showLoading(false);
+                    console.error("Error adding menu item:", error);
+                    App.showMessage("Gagal", "Terjadi kesalahan saat menambahkan menu. Cek konsol untuk detail error.");
+                }
+            },
+        };
+
+        // Initialize the application when the window loads
+        window.addEventListener('load', () => {
+            App.initFirebase();
+        });
+
+    </script>
+</body>
+</html>

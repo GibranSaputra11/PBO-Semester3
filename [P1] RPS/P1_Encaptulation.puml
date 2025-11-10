@@ -1,0 +1,46 @@
+@startuml
+actor "User" as U
+
+usecase "Deposit Money" as UC1
+usecase "Withdraw Money" as UC2
+usecase "Check Balance" as UC3
+
+U --> UC1
+U --> UC2
+U --> UC3
+@enduml
+
+
+@startuml
+class BankAccount {
+  - balance : float        # private
+  + deposit(amount: float) # public
+  + withdraw(amount: float) # public
+  + getBalance() : float   # public
+}
+@enduml
+
+@startuml
+start
+:User calls deposit(amount);
+if (amount > 0?) then (yes)
+  :Add to balance;
+  :Print success message;
+else (no)
+  :Print error message;
+endif
+stop
+@enduml
+
+
+@startuml
+start
+:User calls withdraw(amount);
+if (amount <= balance?) then (yes)
+  :Subtract from balance;
+  :Print success message;
+else (no)
+  :Print error message;
+endif
+stop
+@enduml

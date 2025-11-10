@@ -1,0 +1,348 @@
+@startuml usecase
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #f1c27d
+  BorderColor #a97142
+  FontSize 14
+}
+skinparam actorStyle stickman
+
+title **Use Case Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar**
+
+actor "Pelanggan" as Pel
+actor "Kasir" as Kas
+
+rectangle "Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar" {
+  
+  usecase "Melihat Daftar Menu" as U1
+  usecase "Melakukan Pemesanan" as U2
+  usecase "Mengkonfirmasi Pemesanan" as U3
+  usecase "Melakukan Transaksi Pembayaran" as U4
+  usecase "Mengubah Status Pesanan" as U5
+  usecase "Mengelola Menu" as U6
+  usecase "Melihat Laporan Penjualan" as U8
+  usecase "Login" as U7
+  usecase "Logout" as U9
+}
+
+' --- Hubungan aktor ke use case ---
+Pel --> U1
+Pel --> U2
+Pel --> U4
+
+Kas --> U3
+Kas --> U4
+Kas --> U5
+Kas --> U6
+Kas --> U8
+
+' --- Relasi include untuk Login (syarat akses) ---
+U1 ..> U7 : <<include>>
+U2 ..> U7 : <<include>>
+U3 ..> U7 : <<include>>
+U4 ..> U7 : <<include>>
+U5 ..> U7 : <<include>>
+U6 ..> U7 : <<include>>
+U8 ..> U7 : <<include>>
+
+' --- Relasi extend dari Login ke Logout ---
+ U7 ..> U9 : <<extend>>
+
+@enduml
+
+@startuml test
+  class Pelanggan {
+    - nama : String
+    - noHP : String
+    + pesan(menu : String, jumlah : int) : void
+  }
+  class Pesanan {
+    - idPesanan : String
+    - status : String
+    + submit() : void
+  }
+  class MenuItem {
+    - kode : String
+    - namaMenu : String
+    - harga : Float
+  }
+  class Kasir {
+    + verifikasi(p : Pesanan) : void
+  }
+  class Pembayaran {
+    - idBayar : String
+    - jumlah : Float
+    + proses() : boolean
+  }
+
+
+Pelanggan "1" --> "0..*" Pesanan : membuat
+Pesanan "*" --> "1" MenuItem : untuk
+Kasir "1" o-- "0..*" Pesanan : memverifikasi
+Pesanan --> Pembayaran : membutuhkan
+@enduml
+
+
+@startuml
+object pelanggan_budi {
+  nama = "Budi"
+  noHP = "08123456789"
+}
+object pesanan1 {
+  idPesanan = "PS-001"
+  status = "Menunggu Pembayaran"
+}
+object menu_mieayam {
+  namaMenu = "Mie Ayam Bakso"
+  kode = "MA01"
+}
+
+pelanggan_budi --> pesanan1 : membuat
+pesanan1 --> menu_mieayam : memilih
+@enduml
+
+' =========================
+' 03 - Component Diagram (Arsitektur tingkat tinggi)
+' =========================
+@startuml
+package "Aplikasi Pemesanan" {
+  component Frontend
+  component Backend
+}
+component "PaymentGateway" as PG
+database DB
+
+Frontend --> Backend : REST /pesan
+Backend --> DB : JDBC
+Backend --> PG : HTTPS /bayar
+
+component "AuthService"
+Backend --> AuthService : token validation
+@enduml
+
+' =========================
+' 04 - Composite Structure Diagram (internal Pesanan)
+' =========================
+@startuml
+class Pesanan {
+}
+class DetailPesanan
+class ValidatorStok
+class RuleHarga
+
+Pesanan *-- DetailPesanan : contains
+Pesanan *-- ValidatorStok : contains
+Pesanan *-- RuleHarga : contains
+DetailPesanan --> ValidatorStok : cekStok()
+ValidatorStok --> RuleHarga : hitungHarga()
+@enduml
+
+' =========================
+' 05 - Deployment Diagram (Deployment & Node)
+' =========================
+@startuml
+node "Web Server (VM)" {
+  artifact "warungmie.war"
+}
+node "Database Server" {
+  database "Postgres WarungMie"
+}
+node "Payment Provider" as PayNode {
+  component "Payment API"
+}
+
+"Web Server (VM)" --> "Database Server" : JDBC
+"Web Server (VM)" --> PayNode : HTTPS
+@enduml
+
+' =========================
+' 06 - Package Diagram (Modularisasi aplikasi)
+' =========================
+@startuml
+package UI {
+  class OrderPage
+  class Dashboard
+}
+package Service {
+  class OrderService
+  class PaymentService
+  class VerificationService
+}
+package Repository {
+  class PesananRepo
+  class MenuRepo
+}
+UI --> Service
+Service --> Repository
+@enduml
+
+' =========================
+' 07 - Profile / Stereotype Example (domain-specific tags)
+' =========================
+@startuml
+class Pelanggan <<entity>> {
+  - noHP : String
+}
+class Pesanan <<aggregate>> {
+  - idPesanan : String
+}
+class PaymentGateway <<external>>
+
+Pelanggan --> Pesanan
+Pesanan ..> PaymentGateway : uses
+@enduml
+
+' =========================
+' 08 - Use Case Diagram (Fitur utama Sistem Pemesanan Warung Mie Ayam Bakso Asep)
+' =========================
+@startuml
+left to right direction
+actor Pelanggan
+actor Kasir
+actor Admin
+
+usecase "Lihat Menu" as UC1
+usecase "Pesan Menu" as UC2
+usecase "Bayar Pesanan" as UC3
+usecase "Konfirmasi Pesanan" as UC4
+usecase "Kelola Menu" as UC5
+
+Pelanggan --> UC1
+Pelanggan --> UC2
+Pelanggan --> UC3
+Kasir --> UC4
+Admin --> UC5
+UC2 .> UC1 : <<include>>
+@enduml
+
+' =========================
+' 09 - Activity Diagram (Alur pemesanan end-to-end)
+' =========================
+@startuml
+|Pelanggan|
+start
+:Lihat menu;
+:Pilih menu dan jumlah;
+:Buat pesanan;
+if (Pembayaran langsung?) then (ya)
+  :Lakukan pembayaran;
+  :Tunggu konfirmasi kasir;
+  stop
+else (tidak)
+  :Simpan pesanan (status=Belum Dibayar);
+  stop
+endif
+
+|Backend|
+start
+:Terima data pesanan;
+:Validasi stok;
+if (Tersedia?) then (ya)
+  :Simpan pesanan (status=Menunggu Pembayaran);
+  :Kirim instruksi pembayaran ke PaymentGateway;
+else (tidak)
+  :Kirim feedback ke Pelanggan;
+endif
+stop
+@enduml
+
+' =========================
+' 10 - State Machine Diagram (Lifecycle Pesanan)
+' =========================
+@startuml
+[*] --> Draft
+Draft --> Submitted : submit()
+Submitted --> PaymentPending : requiresPayment()
+PaymentPending --> Paid : paymentConfirmed()
+Paid --> Completed : serveOrder()
+Completed --> [*]
+@enduml
+
+' =========================
+' 11 - Sequence Diagram (Skenario: Pelanggan memesan & bayar)
+' =========================
+@startuml
+actor Pelanggan
+participant Frontend
+participant Backend
+participant PaymentGateway
+database DB
+
+Pelanggan -> Frontend : buka halaman menu
+Pelanggan -> Frontend : submit(pesanan)
+Frontend -> Backend : POST /pesan {data}
+Backend -> DB : INSERT pesanan
+DB --> Backend : OK
+Backend -> PaymentGateway : createPayment(amount, callbackUrl)
+PaymentGateway --> Backend : paymentUrl
+Backend --> Frontend : redirect ke paymentUrl
+Pelanggan -> PaymentGateway : lakukan pembayaran
+PaymentGateway -> Backend : callback(paymentStatus)
+Backend -> DB : UPDATE pesanan status=Paid
+Backend -> Pelanggan : kirim notifikasi
+@enduml
+
+' =========================
+' 12 - Communication Diagram (links & messages)
+' =========================
+@startuml
+participant Pelanggan
+participant Frontend
+participant Backend
+participant DB
+participant PaymentGateway
+
+Pelanggan -> Frontend : (1) buka menu
+Pelanggan -> Frontend : (2) pilih & submit
+Frontend -> Backend : (3) POST /pesan
+Backend -> DB : (4) simpan pesanan
+Backend -> PaymentGateway : (5) request payment
+PaymentGateway --> Backend : (6) payment status
+Backend --> Frontend : (7) konfirmasi
+@enduml
+
+' =========================
+' 13 - Interaction Overview Diagram (high-level process)
+' =========================
+@startuml
+start
+:Login/Registrasi Pelanggan;
+:Isi & Submit Pesanan;
+note right
+  Sub-interaction: Frontend -> Backend -> DB
+end note
+:Proses Pembayaran;
+note right
+  Sub-interaction: Backend -> PaymentGateway -> Bank
+end note
+if (Verifikasi kasir diperlukan?) then (yes)
+  :Konfirmasi Pesanan oleh Kasir;
+endif
+stop
+@enduml
+
+' =========================
+' 14 - Timing Diagram (Polling/payment confirmation timing)
+' =========================
+@startuml
+participant Pelanggan
+participant PaymentGateway
+participant Backend
+
+== t=0 ==
+Pelanggan -> PaymentGateway : mulai pembayaran
+PaymentGateway -> Backend : async callback (notif pending)
+
+== t=5s ==
+Backend -> PaymentGateway : pollStatus(paymentId)
+PaymentGateway --> Backend : status=processing
+
+== t=10s ==
+Backend -> PaymentGateway : pollStatus(paymentId)
+PaymentGateway --> Backend : status=success
+Backend -> DB : update status=Paid
+Backend -> Pelanggan : kirim notifikasi (Paid)
+@enduml
+
+' End of file

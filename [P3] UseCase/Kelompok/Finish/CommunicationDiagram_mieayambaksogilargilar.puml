@@ -1,0 +1,13 @@
+@startuml halo
+title Communication Diagram - Interaksi Pemesanan
+
+actor Pelanggan
+object "Sistem" as Sistem
+object "Kasir" as Kasir
+
+Pelanggan -[#0000FF]> Sistem : (1) Kirim permintaan pemesanan
+Sistem -[#00AA00]> Kasir : (2) Notifikasi pesanan baru
+Kasir -[#AA00AA]> Sistem : (3) Konfirmasi pesanan
+Sistem -[#0000FF]> Pelanggan : (4) Kirim status pesanan
+
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+class Mahasiswa {
+  - nama : string
+  - nim : int
+  + tampilProfil() : void
+}
+@enduml
