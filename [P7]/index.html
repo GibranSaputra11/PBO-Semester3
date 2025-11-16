@@ -1,506 +1,950 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SI Manajemen Kelas – Demo Use Case</title>
-  <style>
-    :root{
-      --bg:#0f172a;           /* slate-900 */
-      --card:#111827;         /* gray-900 */
-      --muted:#94a3b8;        /* slate-400 */
-      --text:#e5e7eb;         /* gray-200 */
-      --primary:#22c55e;      /* green-500 */
-      --primary-2:#16a34a;    /* green-600 */
-      --danger:#ef4444;       /* red-500 */
-      --warn:#f59e0b;         /* amber-500 */
-      --ring:#334155;         /* slate-700 */
-      --shadow: 0 10px 30px rgba(0,0,0,.35);
-      --radius:16px;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
-      background: radial-gradient(1200px 800px at 10% -10%, #1f2937 0%, transparent 60%),
-                  radial-gradient(1000px 600px at 110% 10%, #0b1324 0%, transparent 60%), var(--bg);
-      color:var(--text);
-      line-height:1.5;
-    }
-    header{
-      position:sticky; top:0; z-index:10; backdrop-filter:saturate(180%) blur(8px);
-      background:rgba(2,6,23,.6); border-bottom:1px solid #1f2937;
-    }
-    .wrap{max-width:1100px; margin:0 auto; padding:20px;}
-    .brand{display:flex; gap:12px; align-items:center}
-    .logo{width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(135deg,#22c55e33,#22c55e11); border:1px solid #1e293b}
-    .logo i{width:18px; height:18px; border:2px solid var(--primary); border-left-color:transparent; border-radius:50%;}
-    .title{font-weight:700; letter-spacing:.2px}
-
-    nav{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
-    .tab{background:#0b1222; border:1px solid #1e293b; color:#cbd5e1; padding:10px 14px; border-radius:12px; cursor:pointer}
-    .tab[disabled]{opacity:.5; cursor:not-allowed}
-    .tab.active{background:linear-gradient(180deg,#0b1222,#0a1020); border-color:#334155; box-shadow:inset 0 0 0 2px #172033}
-
-    .app-bar{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
-    .chip{padding:6px 10px; border-radius:999px; border:1px solid #233049; color:#a5b4fc; background:#0a1020}
-    .btn{appearance:none; border:none; padding:10px 14px; border-radius:12px; background:var(--primary); color:#03130a; font-weight:700; cursor:pointer}
-    .btn:hover{background:var(--primary-2)}
-    .btn.outline{background:transparent; color:var(--text); border:1px solid #334155}
-    .btn.warn{background:var(--warn); color:#231a00}
-    .btn.danger{background:var(--danger); color:#2b0b0b}
-
-    main{max-width:1100px; margin:26px auto; padding:0 20px 60px}
-    section.card{background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0));
-      border:1px solid #1f2937; border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-bottom:20px}
-    h2{margin:0 0 14px}
-    h3{margin:0 0 12px; color:#cbd5e1}
-
-    .grid{display:grid; gap:16px}
-    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-    @media (max-width:900px){.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
-
-    label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:6px}
-    input,select,textarea{width:100%; background:#0b1222; color:var(--text); border:1px solid #233049; border-radius:12px; padding:10px 12px; outline:none}
-    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #0b3f2b; border-color:#124632}
-
-    table{width:100%; border-collapse:collapse; background:#060a15; border:1px solid #1e293b; border-radius:12px; overflow:hidden}
-    th,td{padding:12px 10px; border-bottom:1px solid #1e293b; text-align:left}
-    th{color:#a7b5cf; background:#0a1020}
-    tbody tr:hover{background:#0c1325}
-    .status{padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid #1e293b}
-    .ok{background:#062313; color:#86efac; border-color:#134e2f}
-    .busy{background:#2a0b0b; color:#fca5a5; border-color:#5b1515}
-
-    .empty{color:#94a3b8; font-style:italic}
-    .row{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
-    .grow{flex:1}
-
-    .toast{position:fixed; right:20px; bottom:20px; background:#0a1020; border:1px solid #1f2937; padding:12px 14px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(6px); transition:.25s}
-    .toast.show{opacity:1; transform:translateY(0)}
-    .muted{color:var(--muted)}
-    .note{font-size:.9rem; color:#9ca3af}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Mie Bakso Gilar Gilar - Aplikasi Kasir Lokal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍜</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Menggunakan standar warna hijau untuk primary */
+        .btn-primary {
+            background-color: #22c55e;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #16a34a;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .input-style {
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+        }
+        /* Style untuk Struk Cetak */
+        .struk {
+            font-family: monospace;
+            font-size: 10px;
+            white-space: pre;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            color: #000;
+        }
+        /* Style khusus untuk tombol aksi di homepage */
+        .action-card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(34, 197, 94, 0.1);
+        }
+        .history-item {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .history-separator {
+            color: #9ca3af;
+            margin: 0 6px;
+        }
+        /* Style untuk Tab Login/Register */
+        .auth-tab {
+            cursor: pointer;
+            padding: 10px 15px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .auth-tab.active {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="app-bar">
-        <div class="brand">
-          <div class="logo"><i></i></div>
-          <div>
-            <div class="title">Sistem Informasi Manajemen Kelas</div>
-            <div class="muted" style="font-size:.9rem">Demo sesuai Use Case: Login • Lihat Ruangan • Pemesanan • Kelola • Logout</div>
-          </div>
+
+    <div id="app" class="container mx-auto p-4 md:p-8">
+        <!-- HEADER -->
+        <header class="bg-white p-6 rounded-xl card mb-8 flex justify-between items-center flex-wrap">
+            <div class="flex items-center">
+                <h1 class="text-3xl font-bold text-gray-800 mr-4">🍜 Warung Mie Bakso Gilar Gilar</h1>
+                <div id="user-chip" class="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600 font-medium hidden"></div>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-xl hidden transition duration-150">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav class="mb-6">
+            <div class="flex space-x-2 md:space-x-4">
+                <button id="nav-homepage" class="nav-btn bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-xl transition duration-150" data-view="view-homepage">Beranda</button>
+                <!-- Tombol Navigasi Pesan dan Kasir Dihapus dari sini dan dipindahkan ke Homepage -->
+            </div>
+        </nav>
+        
+        <!-- HISTORY / BREADCRUMB UI -->
+        <div id="view-history" class="text-sm mb-4 p-3 bg-white rounded-xl card hidden">
+            <!-- Breadcrumb content here -->
         </div>
-        <div id="userChip" class="chip" style="display:none"></div>
-        <button id="logoutBtn" class="btn outline" style="display:none">Logout</button>
-      </div>
-      <nav id="nav" style="display:none">
-        <button class="tab active" data-view="rooms-view">Melihat Daftar Ruangan</button>
-        <button class="tab" data-view="booking-view">Melakukan Pemesanan</button>
-        <button class="tab" data-view="manage-view" id="manageTab" style="display:none">Mengelola Ruangan (Admin)</button>
-      </nav>
+
+        <!-- VIEWS -->
+        <main id="main-content">
+            <!-- HOMEPAGE VIEW -->
+            <section id="view-homepage" class="view bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Selamat Datang di Gilar Gilar!</h2>
+                <p class="text-gray-600 mb-6">Nikmati mie bakso terbaik di kota. Silakan pilih aksi di bawah ini:</p>
+                
+                <!-- PILIHAN AKSI UTAMA -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Tombol Pesan Makanan -->
+                    <div id="homepage-order-btn" data-view="view-customer-auth" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">🛍️</p>
+                        <h3 class="font-bold text-xl text-green-600 mb-1">Pesan Makanan Online</h3>
+                        <p class="text-sm text-gray-500">Memesan menu, melacak riwayat, dan checkout. Perlu login/daftar akun.</p>
+                    </div>
+                    
+                    <!-- Tombol Promo -->
+                    <div id="homepage-promo-btn" data-view="view-promo" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">✨</p>
+                        <h3 class="font-bold text-xl text-indigo-600 mb-1">Lihat Promo Menarik</h3>
+                        <p class="text-sm text-gray-500">Dapatkan informasi diskon dan paket hemat terbaru kami!</p>
+                    </div>
+
+                    <!-- Tombol Login Kasir -->
+                    <div id="homepage-cashier-btn" data-view="view-cashier" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">🔑</p>
+                        <h3 class="font-bold text-xl text-gray-700 mb-1">Login Kasir</h3>
+                        <p class="text-sm text-gray-500">Untuk staf: Kelola pesanan, konfirmasi dapur, kelola menu, dan lihat laporan penjualan.</p>
+                    </div>
+                </div>
+
+                <!-- INFO DAN RESET DATA -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                        <h3 class="font-bold text-lg text-gray-700 mb-2">Aksi Khusus</h3>
+                        <p class="text-sm text-gray-500 mb-3">
+                            Gunakan tombol ini jika aplikasi terasa tidak responsif atau data terhenti.
+                        </p>
+                        <button id="reset-data-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-xl transition duration-150">
+                            Reset Data Lokal (Menu & Pesanan)
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                        <h3 class="font-bold text-lg text-gray-700">Info Akses Kasir (Lokal)</h3>
+                        <p class="text-sm text-gray-500">
+                            Username: <strong>asep</strong> | Password: <strong>123</strong>
+                        </p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- CUSTOMER AUTH VIEW (NEW) -->
+            <section id="view-customer-auth" class="view hidden bg-white p-6 rounded-xl card max-w-lg mx-auto">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Akses Pemesanan Online</h2>
+
+                <!-- TAB LOGIN/REGISTER -->
+                <div class="flex border-b border-gray-200 mb-6">
+                    <div id="auth-tab-login" class="auth-tab active" data-tab="login">Masuk (Login)</div>
+                    <div id="auth-tab-register" class="auth-tab text-gray-500" data-tab="register">Daftar Akun Baru</div>
+                </div>
+
+                <!-- FORM LOGIN -->
+                <div id="auth-content-login">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Masuk ke Akun Anda</h3>
+                    <input id="login-cust-email" type="email" placeholder="Email Anda" class="input-style w-full mb-4 rounded-xl">
+                    <input id="login-cust-password" type="password" placeholder="Password" class="input-style w-full mb-4 rounded-xl">
+                    <button id="login-customer-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Masuk dan Pesan</button>
+                </div>
+
+                <!-- FORM REGISTER -->
+                <div id="auth-content-register" class="hidden">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Buat Akun Baru</h3>
+                    <input id="reg-cust-name" type="text" placeholder="Nama Lengkap" class="input-style w-full mb-4 rounded-xl">
+                    <input id="reg-cust-email" type="email" placeholder="Email Anda" class="input-style w-full mb-4 rounded-xl">
+                    <input id="reg-cust-password" type="password" placeholder="Password (min 6 karakter)" class="input-style w-full mb-4 rounded-xl">
+                    <button id="register-customer-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Daftar Sekarang</button>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Akun ini hanya tersimpan lokal di browser Anda.</p>
+                </div>
+            </section>
+            
+            <!-- PROMO VIEW -->
+            <section id="view-promo" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-indigo-600 mb-4">✨ Promo Menarik Bulan Ini!</h2>
+                <p class="text-gray-600 mb-6">Jangan lewatkan penawaran spesial ini. Berlaku untuk pemesanan langsung!</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Promo 1 -->
+                    <div class="p-6 border-2 border-indigo-300 rounded-xl bg-indigo-50/50">
+                        <h3 class="text-xl font-bold text-indigo-700 mb-2">Paket Gilar Hemat (PGH)</h3>
+                        <p class="text-lg font-semibold mb-3">Rp 25.000 (Hemat Rp 5.000)</p>
+                        <ul class="list-disc list-inside text-gray-600 ml-4">
+                            <li>1x Mie Ayam Original</li>
+                            <li>1x Bakso Urat</li>
+                            <li>1x Es Teh Manis</li>
+                        </ul>
+                    </div>
+
+                    <!-- Promo 2 -->
+                    <div class="p-6 border-2 border-red-300 rounded-xl bg-red-50/50">
+                        <h3 class="text-xl font-bold text-red-700 mb-2">Diskon Spesial Dana/QRIS</h3>
+                        <p class="text-lg font-semibold mb-3">DISKON 10%</p>
+                        <p class="text-gray-600">Berlaku untuk semua item menu dengan total transaksi minimal Rp 50.000. Gunakan metode pembayaran DANA atau QRIS.</p>
+                    </div>
+                    
+                    <!-- Promo 3 (Baru) -->
+                    <div class="p-6 border-2 border-green-300 rounded-xl bg-green-50/50">
+                        <h3 class="text-xl font-bold text-green-700 mb-2">Menu Tambah: GRATIS Kerupuk!</h3>
+                        <p class="text-lg font-semibold mb-3">GRATIS 1 Porsi</p>
+                        <p class="text-gray-600">Setiap pembelian Mie Ayam Bakso, dapatkan gratis 1 porsi kerupuk pangsit renyah selama persediaan masih ada.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ORDER VIEW (PELANGGAN) -->
+            <section id="view-order" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Menu & Pemesanan</h2>
+                <div class="mb-4 p-3 bg-green-50 text-green-700 font-semibold rounded-xl">
+                    <p>Selamat datang, <span id="logged-in-customer-name"></span>! Anda dapat mulai memesan.</p>
+                </div>
+
+                <div id="menu-list" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <!-- Menu items will be rendered here -->
+                </div>
+
+                <div id="order-summary" class="bg-gray-50 p-4 rounded-xl border-t-4 border-green-500">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Ringkasan & Pembayaran</h3>
+                    <div id="summary-items" class="mb-4">
+                        <!-- Summary items will be rendered here -->
+                        <p class="text-gray-500 italic">Belum ada item dipilih.</p>
+                    </div>
+                    
+                    <p class="text-lg font-bold mb-3">Total: <span id="summary-total" class="text-green-500">Rp 0</span></p>
+
+                    <!-- OPSI PEMBAYARAN -->
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Metode Pembayaran:</label>
+                    <select id="payment-method" class="input-style w-full mb-4 rounded-xl">
+                        <option value="Tunai">Tunai / Cash</option>
+                        <option value="Dana">Dana</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                        <option value="QRIS">QRIS</option>
+                    </select>
+
+                    <button id="process-order-btn" class="btn-primary w-full mt-2 py-3 rounded-xl font-bold" disabled>BAYAR & CETAK STRUK</button>
+                </div>
+            </section>
+
+            <!-- CASHIER LOGIN VIEW -->
+            <section id="view-cashier" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Login Staf / Kasir</h2>
+                <div id="cashier-login-form" class="max-w-md mx-auto">
+                    <input id="cashier-username" type="text" placeholder="Username" value="asep" class="input-style w-full mb-4 rounded-xl">
+                    <input id="cashier-password" type="password" placeholder="Password" value="123" class="input-style w-full mb-4 rounded-xl">
+                    <button id="login-cashier-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Masuk</button>
+                </div>
+
+                <!-- CASHIER DASHBOARD -->
+                <div id="cashier-dashboard" class="hidden mt-6">
+                    <h3 class="text-xl font-bold mb-4 text-gray-700">Dashboard Kasir</h3>
+                    
+                    <!-- TAB NAVIGATION -->
+                    <div class="border-b border-gray-200">
+                        <nav class="-mb-px flex space-x-8">
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-green-500" data-tab="orders">Kelola Pesanan</button>
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-transparent hover:border-gray-300" data-tab="menu">Kelola Menu</button>
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-transparent hover:border-gray-300" data-tab="report">Laporan Penjualan</button>
+                        </nav>
+                    </div>
+
+                    <!-- ORDERS TAB -->
+                    <div id="cashier-tab-orders" class="cashier-tab-content pt-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- MENUNGGU KONFIRMASI -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-red-500 mb-3">🔴 Menunggu Konfirmasi Kasir</h4>
+                                <div id="orders-pending" class="space-y-3">
+                                    <p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>
+                                </div>
+                            </div>
+                            <!-- DIPROSES -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-yellow-600 mb-3">🟡 Diproses (Siap Disajikan)</h4>
+                                <div id="orders-processing" class="space-y-3">
+                                    <p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MENU MANAGEMENT TAB -->
+                    <div id="cashier-tab-menu" class="cashier-tab-content pt-4 hidden">
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Tambah Menu Baru</h4>
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <input id="new-menu-name" type="text" placeholder="Nama Menu (mis. Bakso Urat)" class="input-style rounded-xl col-span-1">
+                            <input id="new-menu-price" type="number" placeholder="Harga (mis. 18000)" class="input-style rounded-xl col-span-1">
+                            <button id="add-menu-btn" class="btn-primary py-2 rounded-xl font-bold col-span-1">Tambah Menu</button>
+                        </div>
+                        
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Daftar & Kelola Status Menu</h4>
+                        <div id="manage-menu-list" class="space-y-3">
+                            <!-- Manage Menu List will be rendered here -->
+                        </div>
+                    </div>
+                    
+                    <!-- REPORT TAB -->
+                    <div id="cashier-tab-report" class="cashier-tab-content pt-4 hidden">
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Riwayat Penjualan Selesai</h4>
+                        <div id="sales-report" class="space-y-3">
+                            <p class="text-sm text-gray-500 italic">Belum ada penjualan yang diselesaikan.</p>
+                        </div>
+                        <p id="total-revenue" class="mt-4 text-xl font-bold text-green-700">Total Revenue: Rp 0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MESSAGE MODAL -->
+            <div id="message-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-xl w-full max-w-sm card">
+                    <h3 id="modal-title" class="text-xl font-bold mb-3 text-gray-800"></h3>
+                    <p id="modal-body" class="text-gray-600 mb-4"></p>
+                    <button id="modal-close-btn" class="btn-primary w-full py-2 rounded-xl font-bold">OK</button>
+                </div>
+            </div>
+        </main>
     </div>
-  </header>
 
-  <main>
-    <!-- LOGIN -->
-    <section id="login-view" class="card">
-      <h2>Login</h2>
-      <p class="note">Gunakan akun demo: <strong>admin/123</strong>, <strong>dosen/123</strong>, atau <strong>mahasiswa/123</strong>.</p>
-      <div class="grid grid-3">
-        <div>
-          <label>Username</label>
-          <input id="loginUser" placeholder="mis. admin" />
-        </div>
-        <div>
-          <label>Password</label>
-          <input id="loginPass" type="password" placeholder="123" />
-        </div>
-        <div>
-          <label>Peran (Role)</label>
-          <select id="loginRole">
-            <option>Admin</option>
-            <option>Dosen</option>
-            <option>Mahasiswa</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-top:14px" class="row">
-        <button class="btn" id="loginBtn">Masuk</button>
-        <span class="muted">Autentikasi demo sisi-klien (tanpa server) – hanya untuk prototipe.</span>
-      </div>
-    </section>
+    <script>
+        const App = {
+            // Data Lokal
+            menu: [],
+            orders: [],
+            customerAccounts: [], // NEW: Untuk menyimpan akun pelanggan
+            
+            // Status User Aktif
+            currentUser: null, // Bisa Kasir atau Pelanggan
+            isCustomer: false, // NEW: Flag untuk membedakan Kasir/Pelanggan
+            
+            // Konfigurasi Akun
+            kasirUser: { id: 'kasir-1', username: 'asep', password: '123', name: 'Asep Gilar', role: 'Kasir' },
+            
+            viewTitles: {
+                'view-homepage': 'Beranda',
+                'view-customer-auth': 'Login/Daftar Pelanggan', // NEW
+                'view-order': 'Pemesanan Online',
+                'view-cashier': 'Login Kasir',
+                'view-promo': 'Promo Menarik',
+                'cashier-dashboard': 'Dashboard Kasir'
+            },
 
-    <!-- ROOMS LIST -->
-    <section id="rooms-view" class="card" style="display:none">
-      <h2>Melihat Daftar Ruangan</h2>
-      <div class="grid grid-3">
-        <div>
-          <label>Cari / Filter</label>
-          <input id="searchRoom" placeholder="Nama / fasilitas…" />
-        </div>
-        <div>
-          <label>Min. Kapasitas</label>
-          <input id="minCap" type="number" min="0" placeholder="0" />
-        </div>
-        <div></div>
-      </div>
-      <div class="grid grid-3" style="margin-top:10px">
-        <div>
-          <label>Tanggal</label>
-          <input id="checkDate" type="date" />
-        </div>
-        <div>
-          <label>Mulai</label>
-          <input id="checkStart" type="time" value="08:00" />
-        </div>
-        <div>
-          <label>Selesai</label>
-          <input id="checkEnd" type="time" value="10:00" />
-        </div>
-      </div>
-      <div style="margin:12px 0" class="row">
-        <button class="btn outline" id="refreshRooms">Periksa Ketersediaan</button>
-        <span class="note">Indikator <em>tersedia/sibuk</em> dihitung dari data pemesanan.</span>
-      </div>
-      <div id="roomsTableWrap"></div>
-    </section>
+            // Utility & Storage
+            generateId: () => 'id-' + Math.random().toString(36).substring(2, 9),
 
-    <!-- BOOKING -->
-    <section id="booking-view" class="card" style="display:none">
-      <h2>Melakukan Pemesanan</h2>
-      <div class="grid grid-2">
-        <div>
-          <div class="grid grid-3">
-            <div>
-              <label>Ruangan</label>
-              <select id="bkRoom"></select>
-            </div>
-            <div>
-              <label>Tanggal</label>
-              <input id="bkDate" type="date" />
-            </div>
-            <div></div>
-          </div>
-          <div class="grid grid-3" style="margin-top:10px">
-            <div>
-              <label>Mulai</label>
-              <input id="bkStart" type="time" value="09:00" />
-            </div>
-            <div>
-              <label>Selesai</label>
-              <input id="bkEnd" type="time" value="11:00" />
-            </div>
-            <div>
-              <label>Keperluan</label>
-              <input id="bkPurpose" placeholder="Kuliah / Rapat / Praktikum…" />
-            </div>
-          </div>
-          <div class="row" style="margin-top:12px">
-            <button class="btn" id="submitBooking">Simpan Pemesanan</button>
-            <span class="note">Sistem akan menolak jika bentrok dengan jadwal yang sudah ada.</span>
-          </div>
-        </div>
-        <div>
-          <h3>Reservasi Saya</h3>
-          <div id="myBookings"></div>
-        </div>
-      </div>
-    </section>
+            // Menampilkan Modal Pesan (Mengganti alert/confirm)
+            showMessage: (title, body) => {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-body').innerHTML = body; // Menggunakan innerHTML
+                document.getElementById('message-modal').classList.remove('hidden');
+                document.getElementById('message-modal').classList.add('flex');
+            },
 
-    <!-- MANAGE (ADMIN) -->
-    <section id="manage-view" class="card" style="display:none">
-      <h2>Mengelola Ruangan (Admin)</h2>
-      <div class="grid grid-3">
-        <div>
-          <label>Nama Ruangan</label>
-          <input id="rmName" placeholder="R101 / Lab AI" />
-        </div>
-        <div>
-          <label>Kapasitas</label>
-          <input id="rmCap" type="number" min="1" value="30" />
-        </div>
-        <div>
-          <label>Fasilitas (pisahkan dengan koma)</label>
-          <input id="rmFac" placeholder="AC, Proyektor, Whiteboard" />
-        </div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="addRoom">Tambah / Perbarui</button>
-        <button class="btn outline" id="resetSeed">Reset Data Demo</button>
-      </div>
+            // --- LOCAL STORAGE FUNCTIONS ---
+            loadData: () => {
+                const savedMenu = localStorage.getItem('warung_menu');
+                const savedOrders = localStorage.getItem('warung_orders');
+                const savedAccounts = localStorage.getItem('customer_accounts'); // NEW
+                
+                App.menu = savedMenu ? JSON.parse(savedMenu) : [];
+                App.orders = savedOrders ? JSON.parse(savedOrders) : [];
+                App.customerAccounts = savedAccounts ? JSON.parse(savedAccounts) : []; // NEW
 
-      <h3 style="margin-top:18px">Daftar Ruangan</h3>
-      <div id="manageRooms"></div>
+                // Seed data awal jika menu kosong
+                if (App.menu.length === 0) {
+                    App.menu = [
+                        { id: App.generateId(), name: "Mie Ayam Original", price: 12000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Mie Ayam Bakso", price: 15000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Es Teh Manis", price: 5000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Bakso Urat", price: 18000, status: "Tersedia" },
+                    ];
+                    App.saveMenu();
+                }
+            },
+            saveMenu: () => {
+                localStorage.setItem('warung_menu', JSON.stringify(App.menu));
+            },
+            saveOrders: () => {
+                localStorage.setItem('warung_orders', JSON.stringify(App.orders));
+            },
+            saveAccounts: () => { // NEW
+                localStorage.setItem('customer_accounts', JSON.stringify(App.customerAccounts));
+            },
+            
+            // --- UI RENDER & NAVIGASI ---
+            updateHistoryUI: (currentViewId) => {
+                const historyEl = document.getElementById('view-history');
+                const path = ['view-homepage'];
 
-      <h3 style="margin-top:18px">Semua Pemesanan</h3>
-      <div id="allBookings"></div>
-    </section>
-  </main>
+                if (currentViewId !== 'view-homepage') {
+                    if (currentViewId === 'view-cashier' && App.currentUser && App.currentUser.role === 'Kasir') {
+                        path.push(currentViewId); 
+                        path.push('cashier-dashboard');
+                    } else if (currentViewId === 'view-order' || currentViewId === 'view-promo' || currentViewId === 'view-customer-auth') {
+                        path.push(currentViewId);
+                    }
+                }
+                
+                const html = path.map((id, index) => {
+                    const title = App.viewTitles[id] || 'N/A';
+                    const isLast = index === path.length - 1;
+                    
+                    return `
+                        <span class="${isLast ? 'text-gray-600' : 'history-item'}">${title}</span>
+                        ${!isLast ? '<span class="history-separator">/</span>' : ''}
+                    `;
+                }).join('');
 
-  <div id="toast" class="toast"></div>
+                historyEl.innerHTML = html;
+                historyEl.classList.remove('hidden');
+            },
 
-  <script>
-    // ===== UTIL =====
-    const el = sel => document.querySelector(sel);
-    const fmtTime = t => t;
-    const showToast = (msg) => { const t = el('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); };
-    const todayISO = () => new Date().toISOString().slice(0,10);
+            switchView: (viewId) => {
+                document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+                document.getElementById(viewId).classList.remove('hidden');
+                
+                // Logic Navigasi: Jika mau pesan makanan, cek status login
+                if (viewId === 'view-order') {
+                    if (App.isCustomer && App.currentUser) {
+                        document.getElementById('logged-in-customer-name').textContent = App.currentUser.name;
+                        App.renderOrderMenu();
+                    } else {
+                         // Arahkan ke halaman login/daftar jika belum login
+                        App.switchView('view-customer-auth');
+                        return; // Hentikan perpindahan ke view-order
+                    }
+                }
+                
+                if (viewId === 'view-cashier' && App.currentUser && App.currentUser.role === 'Kasir') App.renderCashierDashboard();
 
-    // ===== DEMO AUTH (client-side only) =====
-    const ACCOUNTS = [
-      {username:'admin', password:'123', role:'Admin', name:'Admin'},
-      {username:'dosen', password:'123', role:'Dosen', name:'Dosen'},
-      {username:'mahasiswa', password:'123', role:'Mahasiswa', name:'Mahasiswa'}
-    ];
+                App.updateHistoryUI(viewId);
+            },
 
-    let currentUser = null;
+            renderUI: () => {
+                const userChip = document.getElementById('user-chip');
+                const logoutBtn = document.getElementById('logout-btn');
 
-    function loadSession(){
-      const raw = localStorage.getItem('SIMK_user');
-      currentUser = raw ? JSON.parse(raw) : null;
-      if(currentUser){
-        el('#userChip').style.display='block';
-        el('#logoutBtn').style.display='inline-block';
-        el('#userChip').textContent = `${currentUser.name} • ${currentUser.role}`;
-        el('#login-view').style.display='none';
-        el('#nav').style.display='flex';
-        el('#manageTab').style.display = currentUser.role==='Admin' ? 'inline-block':'none';
-        switchView('rooms-view');
-      } else {
-        el('#userChip').style.display='none';
-        el('#logoutBtn').style.display='none';
-        el('#nav').style.display='none';
-        el('#login-view').style.display='block';
-      }
-    }
+                if (App.currentUser) {
+                    // Cek Role User
+                    const role = App.currentUser.role === 'Kasir' ? 'Kasir' : 'Pelanggan';
+                    App.isCustomer = role === 'Pelanggan';
 
-    el('#loginBtn').addEventListener('click', ()=>{
-      const u = el('#loginUser').value.trim();
-      const p = el('#loginPass').value.trim();
-      const r = el('#loginRole').value.trim();
-      const match = ACCOUNTS.find(a=>a.username===u && a.password===p && a.role===r);
-      if(!match){ showToast('Login gagal. Coba admin/123 atau dosen/123 atau mahasiswa/123'); return; }
-      currentUser = {username:match.username, role:match.role, name:match.name};
-      localStorage.setItem('SIMK_user', JSON.stringify(currentUser));
-      loadSession();
-      showToast('Login berhasil');
-    });
+                    userChip.textContent = `Login sebagai ${App.currentUser.name} (${role})`;
+                    userChip.classList.remove('hidden');
+                    logoutBtn.classList.remove('hidden');
+                    document.getElementById('nav-homepage').classList.add('hidden');
+                    document.getElementById('view-homepage').classList.add('hidden'); 
+                    
+                    // Arahkan Kasir ke dashboard, Pelanggan tetap di Beranda (kecuali jika berasal dari view-order)
+                    if (role === 'Kasir') {
+                        App.switchView('view-cashier'); 
+                    } else {
+                        // Jika sudah login sebagai pelanggan, tombol Pesan Makanan di Beranda harus langsung mengarah ke view-order
+                        document.getElementById('homepage-order-btn').dataset.view = 'view-order';
+                        App.switchView('view-homepage');
+                    }
 
-    el('#logoutBtn').addEventListener('click', ()=>{
-      localStorage.removeItem('SIMK_user');
-      currentUser = null; loadSession(); showToast('Anda telah logout');
-    });
+                } else {
+                    // User Logout
+                    App.isCustomer = false;
+                    userChip.classList.add('hidden');
+                    logoutBtn.classList.add('hidden');
+                    document.getElementById('nav-homepage').classList.remove('hidden');
+                    document.getElementById('homepage-order-btn').dataset.view = 'view-customer-auth'; // Default ke Auth
 
-    // ===== DATA STORE =====
-    function seedIfEmpty(){
-      if(!localStorage.getItem('SIMK_rooms')){
-        const seedRooms = [
-          {id:crypto.randomUUID(), name:'R101 – Lab Komputer', capacity:32, fasilitas:['AC','Proyektor','Whiteboard']},
-          {id:crypto.randomUUID(), name:'R202 – Kelas Teori', capacity:40, fasilitas:['AC','Proyektor']},
-          {id:crypto.randomUUID(), name:'Aula – Lt.2', capacity:120, fasilitas:['Sound System','LCD Besar']}
-        ];
-        localStorage.setItem('SIMK_rooms', JSON.stringify(seedRooms));
-      }
-      if(!localStorage.getItem('SIMK_bookings')){
-        const rooms = JSON.parse(localStorage.getItem('SIMK_rooms'));
-        const demo = [
-          {id:crypto.randomUUID(), roomId:rooms[0].id, date:todayISO(), start:'08:00', end:'10:00', by:'dosen', userRole:'Dosen', purpose:'Kuliah Dasar TI'},
-          {id:crypto.randomUUID(), roomId:rooms[1].id, date:todayISO(), start:'09:00', end:'11:00', by:'mahasiswa', userRole:'Mahasiswa', purpose:'Kelompok Belajar'}
-        ];
-        localStorage.setItem('SIMK_bookings', JSON.stringify(demo));
-      }
-    }
+                    if (document.querySelector('.view:not(.hidden)') === null) {
+                        App.switchView('view-homepage');
+                    }
+                }
 
-    function getRooms(){ return JSON.parse(localStorage.getItem('SIMK_rooms')||'[]'); }
-    function saveRooms(v){ localStorage.setItem('SIMK_rooms', JSON.stringify(v)); }
-    function getBookings(){ return JSON.parse(localStorage.getItem('SIMK_bookings')||'[]'); }
-    function saveBookings(v){ localStorage.setItem('SIMK_bookings', JSON.stringify(v)); }
+                // Update nav button active state (tetap untuk Beranda)
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const viewId = btn.dataset.view;
+                    btn.classList.remove('bg-green-500', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-800');
+                    if (document.getElementById(viewId) && !document.getElementById(viewId).classList.contains('hidden')) {
+                        btn.classList.add('bg-green-500', 'text-white');
+                        btn.classList.remove('bg-gray-200', 'text-gray-800');
+                    }
+                });
+            },
+            
+            // --- FUNGSI AUTENTIKASI PELANGGAN (NEW) ---
+            handleCustomerAuthSwitch: (targetTab) => {
+                document.querySelectorAll('.auth-tab').forEach(tab => {
+                    tab.classList.remove('active', 'text-gray-500');
+                    if (tab.dataset.tab === targetTab) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.add('text-gray-500');
+                    }
+                });
+                document.getElementById('auth-content-login').classList.add('hidden');
+                document.getElementById('auth-content-register').classList.add('hidden');
+                document.getElementById(`auth-content-${targetTab}`).classList.remove('hidden');
+            },
+            
+            handleCustomerRegister: () => {
+                const name = document.getElementById('reg-cust-name').value.trim();
+                const email = document.getElementById('reg-cust-email').value.trim();
+                const password = document.getElementById('reg-cust-password').value;
 
-    // ===== NAV / VIEWS =====
-    function switchView(id){
-      document.querySelectorAll('section.card').forEach(s=>s.style.display='none');
-      if(currentUser){
-        el('#rooms-view').style.display='block';
-        el('#booking-view').style.display='none';
-        el('#manage-view').style.display='none';
-      }
-      const to = el('#'+id); if(to) to.style.display='block';
-      document.querySelectorAll('nav .tab').forEach(t=>t.classList.remove('active'));
-      const tab = document.querySelector(`nav .tab[data-view="${id}"]`); if(tab) tab.classList.add('active');
-      // refresh data-driven contents
-      if(id==='rooms-view') renderRooms();
-      if(id==='booking-view') { fillRoomOptions(); renderMyBookings(); }
-      if(id==='manage-view') { renderManageRooms(); renderAllBookings(); }
-    }
+                if (!name || !email || password.length < 6) {
+                    App.showMessage('Registrasi Gagal', 'Semua kolom wajib diisi, dan password minimal 6 karakter.');
+                    return;
+                }
+                if (App.customerAccounts.some(acc => acc.email === email)) {
+                    App.showMessage('Registrasi Gagal', 'Email ini sudah terdaftar. Silakan login atau gunakan email lain.');
+                    return;
+                }
 
-    document.querySelectorAll('nav .tab').forEach(t=>{
-      t.addEventListener('click', ()=> switchView(t.dataset.view));
-    });
+                const newAccount = {
+                    id: App.generateId(),
+                    name: name,
+                    email: email,
+                    password: password, // Dalam konteks lokal, kita simpan password tanpa hash (DEMO ONLY)
+                    role: 'Pelanggan'
+                };
 
-    // ===== ROOMS – LIST & AVAILABILITY =====
-    function renderRooms(){
-      const rooms = getRooms();
-      const q = el('#searchRoom').value.toLowerCase();
-      const cap = parseInt(el('#minCap').value||'0',10);
-      const date = el('#checkDate').value || todayISO();
-      const s = el('#checkStart').value || '08:00';
-      const e = el('#checkEnd').value || '10:00';
-      const bookings = getBookings();
+                App.customerAccounts.push(newAccount);
+                App.saveAccounts();
+                App.showMessage('Registrasi Berhasil', 'Akun Anda berhasil dibuat! Silakan masuk untuk memesan.');
+                
+                // Pindahkan ke tab Login
+                document.getElementById('login-cust-email').value = email;
+                App.handleCustomerAuthSwitch('login');
+            },
 
-      const filtered = rooms.filter(r=>{
-        const fac = r.fasilitas.join(', ').toLowerCase();
-        const name = r.name.toLowerCase();
-        const okQ = !q || name.includes(q) || fac.includes(q);
-        const okC = !cap || (r.capacity >= cap);
-        return okQ && okC;
-      });
+            handleCustomerLogin: () => {
+                const email = document.getElementById('login-cust-email').value.trim();
+                const password = document.getElementById('login-cust-password').value;
 
-      const wrap = el('#roomsTableWrap');
-      if(filtered.length===0){ wrap.innerHTML = `<p class="empty">Tidak ada ruangan yang cocok.</p>`; return; }
+                const user = App.customerAccounts.find(acc => acc.email === email && acc.password === password);
+                
+                if (user) {
+                    App.currentUser = user;
+                    App.renderUI();
+                    App.switchView('view-order'); // Langsung diarahkan ke Pemesanan
+                    App.showMessage('Login Berhasil', `Halo, ${user.name}! Anda sekarang dapat mulai memesan.`);
+                } else {
+                    App.showMessage('Login Gagal', 'Email atau password salah. Coba lagi atau Daftar.');
+                }
+            },
 
-      let html = `<table><thead><tr><th>Ruangan</th><th>Kapasitas</th><th>Fasilitas</th><th>Status @ ${date} (${s}–${e})</th></tr></thead><tbody>`;
-      for(const r of filtered){
-        const clash = bookings.some(b=> b.roomId===r.id && b.date===date && !(e <= b.start || s >= b.end));
-        const status = clash ? `<span class="status busy">Sibuk</span>` : `<span class="status ok">Tersedia</span>`;
-        html += `<tr><td>${r.name}</td><td>${r.capacity}</td><td>${r.fasilitas.join(', ')}</td><td>${status}</td></tr>`;
-      }
-      html += `</tbody></table>`;
-      wrap.innerHTML = html;
-    }
+            // --- FUNGSI LOGOUT UMUM ---
+            handleGlobalLogout: () => {
+                const currentRole = App.currentUser?.role;
+                App.currentUser = null;
+                App.isCustomer = false;
+                
+                // Reset form login kasir (jika sebelumnya kasir)
+                if (currentRole === 'Kasir') {
+                    document.getElementById('cashier-login-form').classList.remove('hidden');
+                    document.getElementById('cashier-dashboard').classList.add('hidden');
+                }
+                
+                App.renderUI();
+                App.switchView('view-homepage');
+                App.showMessage('Logout', `Anda telah logout dari akun ${currentRole}.`);
+            },
+            
+            // --- FUNGSI LOGIKA KASIR (TETAP SAMA) ---
+            handleCashierLogin: () => {
+                const u = document.getElementById('cashier-username').value;
+                const p = document.getElementById('cashier-password').value;
 
-    el('#refreshRooms').addEventListener('click', renderRooms);
-    el('#searchRoom').addEventListener('input', renderRooms);
-    el('#minCap').addEventListener('input', renderRooms);
-    el('#checkDate').addEventListener('change', renderRooms);
-    el('#checkStart').addEventListener('change', renderRooms);
-    el('#checkEnd').addEventListener('change', renderRooms);
+                if (u === App.kasirUser.username && p === App.kasirUser.password) {
+                    App.currentUser = App.kasirUser;
+                    
+                    document.getElementById('cashier-login-form').classList.add('hidden');
+                    document.getElementById('cashier-dashboard').classList.remove('hidden');
+                    
+                    document.querySelector('.cashier-tab-content:not(.hidden)')?.classList.add('hidden');
+                    document.getElementById('cashier-tab-orders').classList.remove('hidden');
+                    document.querySelector('.cashier-tab[data-tab="orders"]').classList.add('border-green-500'); 
+                    
+                    App.renderUI();
+                    App.renderCashierDashboard();
+                    App.showMessage('Login Berhasil', `Selamat datang, ${App.currentUser.name}! Anda sekarang dapat mengelola warung.`);
 
-    // ===== BOOKING =====
-    function fillRoomOptions(){
-      const sel = el('#bkRoom'); sel.innerHTML='';
-      for(const r of getRooms()){
-        const opt = document.createElement('option');
-        opt.value = r.id; opt.textContent = r.name + ` (cap ${r.capacity})`;
-        sel.appendChild(opt);
-      }
-      if(!el('#bkDate').value) el('#bkDate').value = todayISO();
-    }
+                } else {
+                    App.showMessage('Login Gagal', 'Username atau password Kasir salah.');
+                }
+            },
+            // ... (Fungsi Kasir lainnya, renderCashierDashboard, updateOrderStatus, dll., TIDAK BERUBAH) ...
+            renderCashierDashboard: () => {
+                if (!App.currentUser) return;
 
-    function renderMyBookings(){
-      const mine = getBookings().filter(b=> currentUser && b.by===currentUser.username);
-      const wrap = el('#myBookings');
-      if(mine.length===0){ wrap.innerHTML = `<p class="empty">Belum ada reservasi.</p>`; return; }
-      let html = `<table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Ruangan</th><th>Keperluan</th><th></th></tr></thead><tbody>`;
-      const rooms = getRooms();
-      for(const b of mine){
-        const r = rooms.find(x=>x.id===b.roomId);
-        html += `<tr><td>${b.date}</td><td>${fmtTime(b.start)}–${fmtTime(b.end)}</td><td>${r? r.name:'?'}</td><td>${b.purpose||'-'}</td><td><button class="btn outline" data-cancel="${b.id}">Batalkan</button></td></tr>`
-      }
-      html += `</tbody></table>`;
-      wrap.innerHTML = html;
-      wrap.querySelectorAll('[data-cancel]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const id = btn.dataset.cancel; const all = getBookings().filter(x=>x.id!==id); saveBookings(all); renderMyBookings(); renderRooms(); renderAllBookings(); showToast('Reservasi dibatalkan');
+                App.renderOrderManagement();
+                App.renderMenuManagement();
+                App.renderSalesReport();
+            },
+
+            renderOrderManagement: () => {
+                const pending = App.orders.filter(o => o.status === 'Menunggu Konfirmasi Kasir');
+                const processing = App.orders.filter(o => o.status === 'Diproses');
+                
+                const renderOrder = (o, isProcessing = false) => {
+                    const detail = o.items.map(i => `${i.menuName} x${i.quantity}`).join(', ');
+                    
+                    const pendingButtons = `
+                        <div>
+                            <p class="text-sm text-gray-500 mb-2">Pemesan: ${o.customerName} | Bayar: ${o.paymentMethod}</p>
+                            <button onclick="App.updateOrderStatus('${o.id}', 'Diproses')" class="text-xs bg-green-500 hover:bg-green-600 text-white font-semibold py-1 px-3 rounded-full mr-2">Konfirmasi & Kirim Dapur</button>
+                        </div>
+                    `;
+
+                    const processingButtons = `
+                        <div>
+                            <p class="text-sm text-gray-500 mb-2">Pemesan: ${o.customerName}</p>
+                            <button onclick="App.printStruk(App.orders.find(o => o.id === '${o.id}'), 'PRODUKSI')" class="text-xs bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-1 px-3 rounded-full mr-2">Cetak Struk Dapur</button>
+                            <button onclick="App.updateOrderStatus('${o.id}', 'Selesai/Dibayar')" class="text-xs bg-gray-500 hover:bg-gray-600 text-white font-semibold py-1 px-3 rounded-full">Selesaikan Pesanan</button>
+                        </div>
+                    `;
+
+                    return `
+                        <div class="p-3 border border-gray-200 rounded-xl bg-white space-y-2">
+                            <p class="font-bold text-gray-800">Order ID: ${o.id.substring(0, 8)}... - Total: Rp ${o.totalPrice.toLocaleString('id-ID')}</p>
+                            <p class="text-sm text-gray-600">Detail: ${detail}</p>
+                            ${isProcessing ? processingButtons : pendingButtons}
+                        </div>
+                    `;
+                };
+
+                document.getElementById('orders-pending').innerHTML = pending.length > 0 ? pending.map(o => renderOrder(o, false)).join('') : '<p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>';
+                document.getElementById('orders-processing').innerHTML = processing.length > 0 ? processing.map(o => renderOrder(o, true)).join('') : '<p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>';
+            },
+
+            updateOrderStatus: (orderId, newStatus) => {
+                const order = App.orders.find(o => o.id === orderId);
+                if (!order) return;
+
+                order.status = newStatus;
+                
+                if (newStatus === 'Selesai/Dibayar') {
+                    order.finishedAt = new Date().toISOString();
+                    App.printStruk(order, 'PEMBAYARAN');
+                    App.showMessage('Pesanan Selesai', `Pesanan ${order.customerName} telah diselesaikan.`);
+                } else if (newStatus === 'Diproses') {
+                    App.printStruk(order, 'PRODUKSI'); 
+                    App.showMessage('Pesanan Dikonfirmasi', `Pesanan ${order.customerName} dikonfirmasi dan Struk Dapur telah dicetak.`);
+                }
+                
+                App.saveOrders();
+                App.renderOrderManagement();
+                App.renderSalesReport();
+            },
+
+            // ... (Fungsi Manajemen Menu & Laporan, Pemesanan Pelanggan lainnya, TIDAK BERUBAH) ...
+
+            renderMenuManagement: () => {
+                const listEl = document.getElementById('manage-menu-list');
+                listEl.innerHTML = App.menu.map(m => `
+                    <div class="flex justify-between items-center p-3 border border-gray-200 rounded-xl bg-white">
+                        <div>
+                            <p class="font-semibold text-gray-800">${m.name} (Rp ${m.price.toLocaleString('id-ID')})</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full ${m.status === 'Tersedia' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${m.status}</span>
+                        </div>
+                        <button onclick="App.toggleMenuStatus('${m.id}')" class="text-xs bg-blue-500 hover:bg-blue-600 text-white font-semibold py-1 px-3 rounded-full">
+                            Ubah Status
+                        </button>
+                    </div>
+                `).join('');
+            },
+
+            toggleMenuStatus: (menuId) => {
+                const item = App.menu.find(m => m.id === menuId);
+                if (!item) return;
+
+                item.status = item.status === 'Tersedia' ? 'Habis' : 'Tersedia';
+                App.saveMenu();
+                App.renderMenuManagement();
+                App.renderOrderMenu(); 
+                App.showMessage('Status Menu Diperbarui', `Status ${item.name} diubah menjadi ${item.status}.`);
+            },
+            
+            addNewMenuItem: () => {
+                const name = document.getElementById('new-menu-name').value.trim();
+                const price = parseInt(document.getElementById('new-menu-price').value, 10);
+                
+                if (!name || isNaN(price) || price <= 0) {
+                    App.showMessage('Input Gagal', 'Nama menu dan harga yang valid wajib diisi.');
+                    return;
+                }
+                
+                App.menu.push({
+                    id: App.generateId(),
+                    name: name,
+                    price: price,
+                    status: "Tersedia"
+                });
+                
+                App.saveMenu();
+                App.renderMenuManagement();
+                App.renderOrderMenu();
+                
+                document.getElementById('new-menu-name').value = '';
+                document.getElementById('new-menu-price').value = '';
+                App.showMessage('Menu Ditambahkan', `${name} (Rp ${price.toLocaleString('id-ID')}) telah ditambahkan!`);
+            },
+
+            renderSalesReport: () => {
+                const finishedOrders = App.orders.filter(o => o.status === 'Selesai/Dibayar')
+                    .sort((a, b) => new Date(b.finishedAt) - new Date(a.finishedAt)); 
+                
+                const totalRevenue = finishedOrders.reduce((sum, o) => sum + o.totalPrice, 0);
+
+                const reportEl = document.getElementById('sales-report');
+                document.getElementById('total-revenue').textContent = `Total Revenue: Rp ${totalRevenue.toLocaleString('id-ID')}`;
+
+                if (finishedOrders.length === 0) {
+                    reportEl.innerHTML = '<p class="text-sm text-gray-500 italic">Belum ada penjualan yang diselesaikan.</p>';
+                    return;
+                }
+
+                reportEl.innerHTML = finishedOrders.map(o => {
+                    const detail = o.items.map(i => `${i.menuName} x${i.quantity}`).join(', ');
+                    const date = o.finishedAt ? new Date(o.finishedAt).toLocaleString('id-ID') : '-';
+                    return `
+                        <div class="p-3 border border-gray-200 rounded-xl bg-white text-sm">
+                            <p class="font-bold text-gray-800">Penjualan Tgl: ${date}</p>
+                            <p class="text-green-700 font-semibold">Total: Rp ${o.totalPrice.toLocaleString('id-ID')}</p>
+                            <p class="text-gray-600">Pemesan: ${o.customerName} | Detail: ${detail}</p>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            currentOrder: { items: [], total: 0, customerName: '' },
+
+            renderOrderMenu: () => {
+                const menuListEl = document.getElementById('menu-list');
+                const menuTersedia = App.menu.filter(m => m.status === 'Tersedia');
+                
+                // Atur nama pelanggan otomatis
+                App.currentOrder.customerName = App.currentUser.name;
+                
+                if (menuTersedia.length === 0) {
+                    menuListEl.innerHTML = '<p class="col-span-4 text-gray-500 italic">Semua menu sedang habis.</p>';
+                    return;
+                }
+
+                menuListEl.innerHTML = menuTersedia.map(m => {
+                    const currentQuantity = App.currentOrder.items.find(i => i.menuId === m.id)?.quantity || 0;
+                    return `
+                        <div class="bg-white p-4 rounded-xl border border-gray-200 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-800">${m.name}</h4>
+                                <p class="text-green-600 font-semibold mb-2">Rp ${m.price.toLocaleString('id-ID')}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <button onclick="App.updateOrderQuantity('${m.id}', -1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-3 rounded-l-lg">-</button>
+                                <span class="font-bold w-8 text-center" id="qty-${m.id}">${currentQuantity}</span>
+                                <button onclick="App.updateOrderQuantity('${m.id}', 1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-3 rounded-r-lg">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                App.renderOrderSummary();
+            },
+
+            updateOrderQuantity: (menuId, delta) => {
+                const item = App.menu.find(m => m.id === menuId);
+                if (!item) return;
+
+                let orderItem = App.currentOrder.items.find(i => i.menuId === menuId);
+
+                if (!orderItem) {
+                    orderItem = { menuId: menuId, menuName: item.name, price: item.price, quantity: 0, subtotal: 0 };
+                    App.currentOrder.items.push(orderItem);
+                }
+
+                orderItem.quantity += delta;
+
+                if (orderItem.quantity < 0) orderItem.quantity = 0;
+                
+                if (orderItem.quantity === 0) {
+                    App.currentOrder.items = App.currentOrder.items.filter(i => i.menuId !== menuId);
+                } else {
+                    orderItem.subtotal = orderItem.quantity * orderItem.price;
+                }
+                
+                const qtyEl = document.getElementById(`qty-${menuId}`);
+                if (qtyEl) qtyEl.textContent = orderItem.quantity;
+
+                App.renderOrderSummary();
+            },
+
+            renderOrderSummary: () => {
+                const summaryItemsEl = document.getElementById('summary-items');
+                const totalEl = document.getElementById('summary-total');
+                const processBtn = document.getElementById('process-order-btn');
+
+                App.currentOrder.total = App.currentOrder.items.reduce((sum, i) => sum + i.subtotal, 0);
+
+                if (App.currentOrder.items.length === 0) {
+                    summaryItemsEl.innerHTML = '<p class="text-gray-500 italic">Belum ada item dipilih.</p>';
+                    processBtn.disabled = true;
+                } else {
+                    summaryItemsEl.innerHTML = App.currentOrder.items.map(i => `
+                        <p class="text-sm text-gray-700">${i.menuName} (${i.price.toLocaleString('id-ID')}) x${i.quantity} = Rp ${i.subtotal.toLocaleString('id-ID')}</p>
+                    `).join('');
+                    processBtn.disabled = false;
+                }
+
+                totalEl.textContent = `Rp ${App.currentOrder.total.toLocaleString('id-ID')}`;
+            },
+
+            processOrder: () => {
+                if (!App.isCustomer || !App.currentUser) {
+                    App.showMessage('Error', 'Anda harus login sebagai pelanggan untuk memproses pesanan.');
+                    return;
+                }
+                
+                const customerName = App.currentUser.name;
+                const paymentMethod = document.getElementById('payment-method').value;
+                
+                if (App.currentOrder.items.length === 0) {
+                    App.showMessage('Input Gagal', 'Anda harus memilih minimal satu item.');
+                    return;
+                }
+
+                const newOrder = {
+                    id: App.generateId(),
+                    customerName: customerName,
+                    customerEmail: App.currentUser.email, // Simpan email pelanggan
+                    items: App.currentOrder.items,
+                    totalPrice: App.currentOrder.total,
+                    paymentMethod: paymentMethod, 
+                    status: 'Menunggu Konfirmasi Kasir',
+                    createdAt: new Date().toISOString()
+                };
+
+                App.orders.push(newOrder);
+                App.saveOrders();
+                
+                App.printStruk(newOrder, 'PESANAN');
+
+                // Reset pesanan
+                App.currentOrder = { items: [], total: 0, customerName: '' };
+                App.renderOrderMenu();
+            }
+        };
+
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            App.loadData();
+            
+            // Cek status login pelanggan yang tersimpan
+            const savedUser = localStorage.getItem('logged_user');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                if (user.role === 'Pelanggan' || user.role === 'Kasir') {
+                    App.currentUser = user;
+                    App.isCustomer = user.role === 'Pelanggan';
+                }
+            }
+            App.renderUI();
+            
+            // Navigasi Top Bar (Hanya Beranda)
+            document.getElementById('nav-homepage').addEventListener('click', () => {
+                App.switchView('view-homepage');
+                App.renderUI();
+            });
+
+            // Navigasi dari Homepage (Aksi Utama)
+            document.getElementById('homepage-order-btn').addEventListener('click', (e) => {
+                const targetView = e.currentTarget.dataset.view;
+                App.switchView(targetView);
+                App.renderUI();
+            });
+
+            document.getElementById('homepage-cashier-btn').addEventListener('click', () => {
+                App.switchView('view-cashier');
+                App.renderUI();
+            });
+            
+            document.getElementById('homepage-promo-btn').addEventListener('click', () => {
+                App.switchView('view-promo');
+                App.renderUI();
+            });
+
+
+            // AUTENTIKASI PELANGGAN (NEW)
+            document.getElementById('auth-tab-login').addEventListener('click', () => App.handleCustomerAuthSwitch('login'));
+            document.getElementById('auth-tab-register').addEventListener('click', () => App.handleCustomerAuthSwitch('register'));
+            
+            document.getElementById('register-customer-btn').addEventListener('click', App.handleCustomerRegister);
+            document.getElementById('login-customer-btn').addEventListener('click', App.handleCustomerLogin);
+
+
+            // Kasir
+            document.getElementById('login-cashier-btn').addEventListener('click', App.handleCashierLogin);
+            document.getElementById('logout-btn').addEventListener('click', App.handleGlobalLogout);
+            document.getElementById('add-menu-btn').addEventListener('click', App.addNewMenuItem);
+            
+            // Reset Data Lokal Button
+            document.getElementById('reset-data-btn').addEventListener('click', () => {
+                localStorage.clear();
+                App.loadData();
+                App.currentUser = null;
+                App.isCustomer = false;
+                App.currentOrder = { items: [], total: 0, customerName: '' };
+                App.renderUI();
+                App.showMessage('Reset Berhasil', 'Semua data menu, pesanan, dan akun lokal telah dihapus dan di-reset ke data awal.');
+            });
+
+
+            // Tab Kasir
+            document.querySelectorAll('.cashier-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.cashier-tab').forEach(t => t.classList.remove('border-green-500'));
+                    tab.classList.add('border-green-500');
+
+                    document.querySelectorAll('.cashier-tab-content').forEach(c => c.classList.add('hidden'));
+                    document.getElementById(`cashier-tab-${tab.dataset.tab}`).classList.remove('hidden');
+
+                    if (tab.dataset.tab === 'orders') App.renderOrderManagement();
+                    if (tab.dataset.tab === 'menu') App.renderMenuManagement();
+                    if (tab.dataset.tab === 'report') App.renderSalesReport();
+                });
+            });
+
+            // Pemesanan Pelanggan
+            document.getElementById('process-order-btn').addEventListener('click', App.processOrder);
+            
+            // Modal
+            document.getElementById('modal-close-btn').addEventListener('click', () => {
+                document.getElementById('message-modal').classList.add('hidden');
+            });
         });
-      });
-    }
-
-    el('#submitBooking').addEventListener('click', ()=>{
-      const roomId = el('#bkRoom').value;
-      const date = el('#bkDate').value; const start = el('#bkStart').value; const end = el('#bkEnd').value; const purpose = el('#bkPurpose').value.trim();
-      if(!roomId || !date || !start || !end){ showToast('Lengkapi data'); return; }
-      if(end <= start){ showToast('Waktu selesai harus lebih besar dari mulai'); return; }
-      // conflict check
-      const bookings = getBookings();
-      const clash = bookings.some(b=> b.roomId===roomId && b.date===date && !(end <= b.start || start >= b.end));
-      if(clash){ showToast('Jadwal bentrok. Pilih waktu lain.'); return; }
-      bookings.push({ id:crypto.randomUUID(), roomId, date, start, end, by: currentUser.username, userRole: currentUser.role, purpose });
-      saveBookings(bookings);
-      renderMyBookings(); renderRooms(); renderAllBookings();
-      showToast('Pemesanan tersimpan');
-    });
-
-    // ===== MANAGE ROOMS (ADMIN) =====
-    function renderManageRooms(){
-      const rooms = getRooms();
-      if(rooms.length===0){ el('#manageRooms').innerHTML = `<p class="empty">Belum ada ruangan.</p>`; return; }
-      let html = `<table><thead><tr><th>Ruangan</th><th>Kapasitas</th><th>Fasilitas</th><th></th></tr></thead><tbody>`;
-      for(const r of rooms){
-        html += `<tr><td>${r.name}</td><td>${r.capacity}</td><td>${r.fasilitas.join(', ')}</td><td>
-          <button class="btn outline" data-edit="${r.id}">Edit</button>
-          <button class="btn danger" data-del="${r.id}">Hapus</button>
-        </td></tr>`
-      }
-      html += `</tbody></table>`;
-      const wrap = el('#manageRooms'); wrap.innerHTML = html;
-      wrap.querySelectorAll('[data-edit]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const id = btn.dataset.edit; const r = getRooms().find(x=>x.id===id);
-          if(!r) return; el('#rmName').value = r.name; el('#rmCap').value = r.capacity; el('#rmFac').value = r.fasilitas.join(', ');
-          el('#addRoom').dataset.editing = id; showToast('Mode edit ruangan');
-        });
-      });
-      wrap.querySelectorAll('[data-del]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const id = btn.dataset.del; const rooms = getRooms().filter(x=>x.id!==id); saveRooms(rooms);
-          // also remove bookings for that room
-          const b = getBookings().filter(x=>x.roomId!==id); saveBookings(b);
-          renderManageRooms(); renderRooms(); fillRoomOptions(); renderAllBookings(); showToast('Ruangan dihapus');
-        });
-      });
-      fillRoomOptions();
-    }
-
-    el('#addRoom').addEventListener('click', ()=>{
-      const name = el('#rmName').value.trim(); const cap = parseInt(el('#rmCap').value||'0',10);
-      const fac = el('#rmFac').value.split(',').map(s=>s.trim()).filter(Boolean);
-      if(!name || !cap){ showToast('Nama & kapasitas wajib diisi'); return; }
-      const rooms = getRooms();
-      const editing = el('#addRoom').dataset.editing;
-      if(editing){
-        const idx = rooms.findIndex(r=>r.id===editing); if(idx>=0){ rooms[idx].name=name; rooms[idx].capacity=cap; rooms[idx].fasilitas=fac; }
-        delete el('#addRoom').dataset.editing; showToast('Ruangan diperbarui');
-      } else {
-        rooms.push({id:crypto.randomUUID(), name, capacity:cap, fasilitas:fac}); showToast('Ruangan ditambahkan');
-      }
-      saveRooms(rooms); renderManageRooms(); renderRooms(); fillRoomOptions();
-      el('#rmName').value=''; el('#rmCap').value='30'; el('#rmFac').value='';
-    });
-
-    el('#resetSeed').addEventListener('click', ()=>{
-      localStorage.removeItem('SIMK_rooms'); localStorage.removeItem('SIMK_bookings'); seedIfEmpty(); renderManageRooms(); renderRooms(); fillRoomOptions(); renderAllBookings(); showToast('Data demo sudah di-reset');
-    });
-
-    // ===== ADMIN – ALL BOOKINGS =====
-    function renderAllBookings(){
-      if(!currentUser || currentUser.role!=='Admin'){ el('#allBookings').innerHTML=''; return; }
-      const all = getBookings();
-      const rooms = getRooms();
-      if(all.length===0){ el('#allBookings').innerHTML = `<p class="empty">Belum ada pemesanan.</p>`; return; }
-      let html = `<table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Ruangan</th><th>Oleh</th><th>Keperluan</th><th></th></tr></thead><tbody>`;
-      for(const b of all){
-        const r = rooms.find(x=>x.id===b.roomId);
-        html += `<tr><td>${b.date}</td><td>${b.start}–${b.end}</td><td>${r? r.name:'?'}</td><td>${b.by} <span class="muted">(${b.userRole})</span></td><td>${b.purpose||'-'}</td><td><button class="btn outline" data-cancel-admin="${b.id}">Batalkan</button></td></tr>`
-      }
-      html += `</tbody></table>`;
-      const wrap = el('#allBookings'); wrap.innerHTML = html;
-      wrap.querySelectorAll('[data-cancel-admin]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const id = btn.dataset.cancelAdmin; const n = getBookings().filter(x=>x.id!==id); saveBookings(n); renderAllBookings(); renderRooms(); showToast('Pemesanan dibatalkan (admin)');
-        });
-      });
-    }
-
-    // ===== INIT =====
-    seedIfEmpty();
-    el('#checkDate').value = todayISO();
-    loadSession();
-    // default render for unauthenticated state (list still accessible only after login)
-
-  </script>
+    </script>
 </body>
 </html>

@@ -1,0 +1,70 @@
+@startuml Alur Kerja Kasir Mengelola Pesanan
+start
+:Login sebagai Kasir (asep/123);
+:Akses Dashboard Kasir;
+
+partition "Kelola Pesanan" {
+:Lihat daftar pesanan\n(Status: Menunggu Konfirmasi Kasir);
+
+if (Ada Pesanan?) then (Ya)
+:Pilih Pesanan X;
+:Klik "Konfirmasi & Kirim Dapur";
+:Ubah Status Pesanan X menjadi "Diproses";
+:Cetak Struk Produksi (Dapur) [UC7];
+
+:Pesanan X masuk ke list "Diproses";
+
+:Lihat daftar pesanan\n(Status: Diproses);
+:Klik "Selesaikan Pembayaran" untuk Pesanan X;
+:Ubah Status Pesanan X menjadi "Selesai/Dibayar";
+:Cetak Struk Pembayaran Resmi [UC9];
+
+
+else (Tidak)
+:Tunggu Pesanan Baru;
+endif
+}
+
+split
+partition "Kelola Menu" {
+:Akses Tab Kelola Menu [UC10];
+:Tambah Menu Baru / Ubah Status Menu;
+}
+split again
+partition "Laporan" {
+:Akses Tab Laporan Penjualan [UC11];
+:Hitung Total Revenue dari pesanan Selesai/Dibayar;
+}
+end split
+
+stop
+@enduml
+
+@startuml Alur Pemesanan Pelanggan
+start
+:Akses Laman Pesan Makanan;
+:Mengisi Nama Pemesan;
+
+partition "Pilih Menu" {
+repeat
+:Melihat daftar Menu Tersedia;
+:Memilih Item Menu;
+:Menyesuaikan Kuantitas (+/-);
+repeat while (Ingin Menambah Menu Lain?) is (Ya)
+-> Tidak
+}
+
+:Lihat Ringkasan Total Pembayaran;
+:Memilih Metode Pembayaran\n(Tunai/Dana/QRIS, dsb.);
+
+if (Pembayaran Sukses?) then (Ya)
+:Pesanan Dibuat\n(Status: Menunggu Konfirmasi Kasir);
+:Cetak Struk Pesanan (Pelanggan) [UC4];
+:Selesai Pemesanan;
+else (Tidak)
+:Gagal Bayar;
+:Ulangi Memilih Metode Pembayaran;
+endif
+
+stop
+@enduml

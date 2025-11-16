@@ -1,0 +1,61 @@
+@startuml Sistem Warung Bakso
+skinparam packageStyle rectangle
+skinparam actor {
+BorderColor black
+FontName Arial
+}
+skinparam usecase {
+BorderColor #22c55e
+BackgroundColor #f0fdf4
+ArrowColor #16a34a
+FontName Inter
+}
+
+left to right direction
+
+actor Pelanggan
+actor Kasir as "Kasir (Staf)"
+
+rectangle "Sistem Informasi Kasir Warung Bakso Gilar Gilar" {
+
+usecase UC1 as "Melihat Menu Tersedia"
+usecase UC2 as "Memilih & Menyesuaikan Menu"
+usecase UC3 as "Memilih Metode Pembayaran"
+usecase UC4 as "Mencetak Struk Pesanan"
+
+usecase Login as "Login"
+usecase Logout as "Logout"
+
+usecase UC5 as "Melihat Daftar Pesanan (Paid)"
+usecase UC6 as "Konfirmasi & Kirim ke Dapur"
+usecase UC8 as "Menyelesaikan Pembayaran (Final)"
+usecase UC9 as "Mencetak Struk Pembayaran Resmi"
+usecase UC10 as "Mengelola Data Menu (Tambah/Ubah Status)"
+usecase UC11 as "Melihat Laporan Penjualan"
+}
+
+' Hubungan Pelanggan
+Pelanggan -- UC1
+Pelanggan -- UC2
+Pelanggan -- UC3
+Pelanggan -- UC4
+
+' Hubungan Kasir
+Kasir -- UC5
+Kasir -- UC6
+Kasir -- UC8
+Kasir -- UC9
+Kasir -- UC10
+Kasir -- UC11
+
+' Ketergantungan Login (Kasir)
+UC5 .> Login : <<include>>
+UC6 .> Login : <<include>>
+UC8 .> Login : <<include>>
+UC9 .> Login : <<include>>
+UC10 .> Login : <<include>>
+UC11 .> Login : <<include>>
+
+' Ketergantungan Logout
+Login .> Logout : <<extend>>
+@enduml 

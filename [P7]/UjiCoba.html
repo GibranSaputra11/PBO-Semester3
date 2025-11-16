@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Mie Bakso Gilar Gilar - Aplikasi Kasir Lokal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍜</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Menggunakan standar warna hijau untuk primary */
+        .btn-primary {
+            background-color: #22c55e;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #16a34a;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .input-style {
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+        }
+        /* Style untuk Struk Cetak */
+        .struk {
+            font-family: monospace;
+            font-size: 10px;
+            white-space: pre;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            color: #000;
+        }
+        /* Style khusus untuk tombol aksi di homepage */
+        .action-card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(34, 197, 94, 0.1);
+        }
+        .history-item {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .history-separator {
+            color: #9ca3af;
+            margin: 0 6px;
+        }
+        /* Style untuk Tab Login/Register */
+        .auth-tab {
+            cursor: pointer;
+            padding: 10px 15px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .auth-tab.active {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container mx-auto p-4 md:p-8">
+        <!-- HEADER -->
+        <header class="bg-white p-6 rounded-xl card mb-8 flex justify-between items-center flex-wrap">
+            <div class="flex items-center">
+                <h1 class="text-3xl font-bold text-gray-800 mr-4">🍜 Warung Mie Bakso Gilar Gilar</h1>
+                <div id="user-chip" class="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600 font-medium hidden"></div>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-xl hidden transition duration-150">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav class="mb-6">
+            <div class="flex space-x-2 md:space-x-4">
+                <button id="nav-homepage" class="nav-btn bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-xl transition duration-150" data-view="view-homepage">Beranda</button>
+                <!-- Tombol Navigasi Pesan dan Kasir Dihapus dari sini dan dipindahkan ke Homepage -->
+            </div>
+        </nav>
+        
+        <!-- HISTORY / BREADCRUMB UI -->
+        <div id="view-history" class="text-sm mb-4 p-3 bg-white rounded-xl card hidden">
+            <!-- Breadcrumb content here -->
+        </div>
+
+        <!-- VIEWS -->
+        <main id="main-content">
+            <!-- HOMEPAGE VIEW -->
+            <section id="view-homepage" class="view bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Selamat Datang di Gilar Gilar!</h2>
+                <p class="text-gray-600 mb-6">Nikmati mie bakso terbaik di kota. Silakan pilih aksi di bawah ini:</p>
+                
+                <!-- PILIHAN AKSI UTAMA -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Tombol Pesan Makanan -->
+                    <div id="homepage-order-btn" data-view="view-customer-auth" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">🛍️</p>
+                        <h3 class="font-bold text-xl text-green-600 mb-1">Pesan Makanan Online</h3>
+                        <p class="text-sm text-gray-500">Memesan menu, melacak riwayat, dan checkout. Perlu login/daftar akun.</p>
+                    </div>
+                    
+                    <!-- Tombol Promo -->
+                    <div id="homepage-promo-btn" data-view="view-promo" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">✨</p>
+                        <h3 class="font-bold text-xl text-indigo-600 mb-1">Lihat Promo Menarik</h3>
+                        <p class="text-sm text-gray-500">Dapatkan informasi diskon dan paket hemat terbaru kami!</p>
+                    </div>
+
+                    <!-- Tombol Login Kasir -->
+                    <div id="homepage-cashier-btn" data-view="view-cashier" class="action-card p-6 rounded-xl cursor-pointer">
+                        <p class="text-3xl mb-2">🔑</p>
+                        <h3 class="font-bold text-xl text-gray-700 mb-1">Login Kasir</h3>
+                        <p class="text-sm text-gray-500">Untuk staf: Kelola pesanan, konfirmasi dapur, kelola menu, dan lihat laporan penjualan.</p>
+                    </div>
+                </div>
+
+                <!-- INFO DAN RESET DATA -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                        <h3 class="font-bold text-lg text-gray-700 mb-2">Aksi Khusus</h3>
+                        <p class="text-sm text-gray-500 mb-3">
+                            Gunakan tombol ini jika aplikasi terasa tidak responsif atau data terhenti.
+                        </p>
+                        <button id="reset-data-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-xl transition duration-150">
+                            Reset Data Lokal (Menu & Pesanan)
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                        <h3 class="font-bold text-lg text-gray-700">Info Akses Kasir (Lokal)</h3>
+                        <p class="text-sm text-gray-500">
+                            Username: <strong>asep</strong> | Password: <strong>123</strong>
+                        </p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- CUSTOMER AUTH VIEW (NEW) -->
+            <section id="view-customer-auth" class="view hidden bg-white p-6 rounded-xl card max-w-lg mx-auto">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Akses Pemesanan Online</h2>
+
+                <!-- TAB LOGIN/REGISTER -->
+                <div class="flex border-b border-gray-200 mb-6">
+                    <div id="auth-tab-login" class="auth-tab active" data-tab="login">Masuk (Login)</div>
+                    <div id="auth-tab-register" class="auth-tab text-gray-500" data-tab="register">Daftar Akun Baru</div>
+                </div>
+
+                <!-- FORM LOGIN -->
+                <div id="auth-content-login">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Masuk ke Akun Anda</h3>
+                    <input id="login-cust-email" type="email" placeholder="Email Anda" class="input-style w-full mb-4 rounded-xl">
+                    <input id="login-cust-password" type="password" placeholder="Password" class="input-style w-full mb-4 rounded-xl">
+                    <button id="login-customer-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Masuk dan Pesan</button>
+                </div>
+
+                <!-- FORM REGISTER -->
+                <div id="auth-content-register" class="hidden">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Buat Akun Baru</h3>
+                    <input id="reg-cust-name" type="text" placeholder="Nama Lengkap" class="input-style w-full mb-4 rounded-xl">
+                    <input id="reg-cust-email" type="email" placeholder="Email Anda" class="input-style w-full mb-4 rounded-xl">
+                    <input id="reg-cust-password" type="password" placeholder="Password (min 6 karakter)" class="input-style w-full mb-4 rounded-xl">
+                    <button id="register-customer-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Daftar Sekarang</button>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Akun ini hanya tersimpan lokal di browser Anda.</p>
+                </div>
+            </section>
+            
+            <!-- PROMO VIEW -->
+            <section id="view-promo" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-indigo-600 mb-4">✨ Promo Menarik Bulan Ini!</h2>
+                <p class="text-gray-600 mb-6">Jangan lewatkan penawaran spesial ini. Berlaku untuk pemesanan langsung!</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Promo 1 -->
+                    <div class="p-6 border-2 border-indigo-300 rounded-xl bg-indigo-50/50">
+                        <h3 class="text-xl font-bold text-indigo-700 mb-2">Paket Gilar Hemat (PGH)</h3>
+                        <p class="text-lg font-semibold mb-3">Rp 25.000 (Hemat Rp 5.000)</p>
+                        <ul class="list-disc list-inside text-gray-600 ml-4">
+                            <li>1x Mie Ayam Original</li>
+                            <li>1x Bakso Urat</li>
+                            <li>1x Es Teh Manis</li>
+                        </ul>
+                    </div>
+
+                    <!-- Promo 2 -->
+                    <div class="p-6 border-2 border-red-300 rounded-xl bg-red-50/50">
+                        <h3 class="text-xl font-bold text-red-700 mb-2">Diskon Spesial Dana/QRIS</h3>
+                        <p class="text-lg font-semibold mb-3">DISKON 10%</p>
+                        <p class="text-gray-600">Berlaku untuk semua item menu dengan total transaksi minimal Rp 50.000. Gunakan metode pembayaran DANA atau QRIS.</p>
+                    </div>
+                    
+                    <!-- Promo 3 (Baru) -->
+                    <div class="p-6 border-2 border-green-300 rounded-xl bg-green-50/50">
+                        <h3 class="text-xl font-bold text-green-700 mb-2">Menu Tambah: GRATIS Kerupuk!</h3>
+                        <p class="text-lg font-semibold mb-3">GRATIS 1 Porsi</p>
+                        <p class="text-gray-600">Setiap pembelian Mie Ayam Bakso, dapatkan gratis 1 porsi kerupuk pangsit renyah selama persediaan masih ada.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ORDER VIEW (PELANGGAN) -->
+            <section id="view-order" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Menu & Pemesanan</h2>
+                <div class="mb-4 p-3 bg-green-50 text-green-700 font-semibold rounded-xl">
+                    <p>Selamat datang, <span id="logged-in-customer-name"></span>! Anda dapat mulai memesan.</p>
+                </div>
+
+                <div id="menu-list" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <!-- Menu items will be rendered here -->
+                </div>
+
+                <div id="order-summary" class="bg-gray-50 p-4 rounded-xl border-t-4 border-green-500">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Ringkasan & Pembayaran</h3>
+                    <div id="summary-items" class="mb-4">
+                        <!-- Summary items will be rendered here -->
+                        <p class="text-gray-500 italic">Belum ada item dipilih.</p>
+                    </div>
+                    
+                    <p class="text-lg font-bold mb-3">Total: <span id="summary-total" class="text-green-500">Rp 0</span></p>
+
+                    <!-- OPSI PEMBAYARAN -->
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Metode Pembayaran:</label>
+                    <select id="payment-method" class="input-style w-full mb-4 rounded-xl">
+                        <option value="Tunai">Tunai / Cash</option>
+                        <option value="Dana">Dana</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                        <option value="QRIS">QRIS</option>
+                    </select>
+
+                    <button id="process-order-btn" class="btn-primary w-full mt-2 py-3 rounded-xl font-bold" disabled>BAYAR & CETAK STRUK</button>
+                </div>
+            </section>
+
+            <!-- CASHIER LOGIN VIEW -->
+            <section id="view-cashier" class="view hidden bg-white p-6 rounded-xl card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Login Staf / Kasir</h2>
+                <div id="cashier-login-form" class="max-w-md mx-auto">
+                    <input id="cashier-username" type="text" placeholder="Username" value="asep" class="input-style w-full mb-4 rounded-xl">
+                    <input id="cashier-password" type="password" placeholder="Password" value="123" class="input-style w-full mb-4 rounded-xl">
+                    <button id="login-cashier-btn" class="btn-primary w-full py-3 rounded-xl font-bold">Masuk</button>
+                </div>
+
+                <!-- CASHIER DASHBOARD -->
+                <div id="cashier-dashboard" class="hidden mt-6">
+                    <h3 class="text-xl font-bold mb-4 text-gray-700">Dashboard Kasir</h3>
+                    
+                    <!-- TAB NAVIGATION -->
+                    <div class="border-b border-gray-200">
+                        <nav class="-mb-px flex space-x-8">
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-green-500" data-tab="orders">Kelola Pesanan</button>
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-transparent hover:border-gray-300" data-tab="menu">Kelola Menu</button>
+                            <button class="cashier-tab text-gray-600 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 border-transparent hover:border-gray-300" data-tab="report">Laporan Penjualan</button>
+                        </nav>
+                    </div>
+
+                    <!-- ORDERS TAB -->
+                    <div id="cashier-tab-orders" class="cashier-tab-content pt-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- MENUNGGU KONFIRMASI -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-red-500 mb-3">🔴 Menunggu Konfirmasi Kasir</h4>
+                                <div id="orders-pending" class="space-y-3">
+                                    <p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>
+                                </div>
+                            </div>
+                            <!-- DIPROSES -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-yellow-600 mb-3">🟡 Diproses (Siap Disajikan)</h4>
+                                <div id="orders-processing" class="space-y-3">
+                                    <p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MENU MANAGEMENT TAB -->
+                    <div id="cashier-tab-menu" class="cashier-tab-content pt-4 hidden">
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Tambah Menu Baru</h4>
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <input id="new-menu-name" type="text" placeholder="Nama Menu (mis. Bakso Urat)" class="input-style rounded-xl col-span-1">
+                            <input id="new-menu-price" type="number" placeholder="Harga (mis. 18000)" class="input-style rounded-xl col-span-1">
+                            <button id="add-menu-btn" class="btn-primary py-2 rounded-xl font-bold col-span-1">Tambah Menu</button>
+                        </div>
+                        
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Daftar & Kelola Status Menu</h4>
+                        <div id="manage-menu-list" class="space-y-3">
+                            <!-- Manage Menu List will be rendered here -->
+                        </div>
+                    </div>
+                    
+                    <!-- REPORT TAB -->
+                    <div id="cashier-tab-report" class="cashier-tab-content pt-4 hidden">
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Riwayat Penjualan Selesai</h4>
+                        <div id="sales-report" class="space-y-3">
+                            <p class="text-sm text-gray-500 italic">Belum ada penjualan yang diselesaikan.</p>
+                        </div>
+                        <p id="total-revenue" class="mt-4 text-xl font-bold text-green-700">Total Revenue: Rp 0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MESSAGE MODAL -->
+            <div id="message-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-xl w-full max-w-sm card">
+                    <h3 id="modal-title" class="text-xl font-bold mb-3 text-gray-800"></h3>
+                    <p id="modal-body" class="text-gray-600 mb-4"></p>
+                    <button id="modal-close-btn" class="btn-primary w-full py-2 rounded-xl font-bold">OK</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const App = {
+            // Data Lokal
+            menu: [],
+            orders: [],
+            customerAccounts: [], // NEW: Untuk menyimpan akun pelanggan
+            
+            // Status User Aktif
+            currentUser: null, // Bisa Kasir atau Pelanggan
+            isCustomer: false, // NEW: Flag untuk membedakan Kasir/Pelanggan
+            
+            // Konfigurasi Akun
+            kasirUser: { id: 'kasir-1', username: 'asep', password: '123', name: 'Asep Gilar', role: 'Kasir' },
+            
+            viewTitles: {
+                'view-homepage': 'Beranda',
+                'view-customer-auth': 'Login/Daftar Pelanggan', // NEW
+                'view-order': 'Pemesanan Online',
+                'view-cashier': 'Login Kasir',
+                'view-promo': 'Promo Menarik',
+                'cashier-dashboard': 'Dashboard Kasir'
+            },
+
+            // Utility & Storage
+            generateId: () => 'id-' + Math.random().toString(36).substring(2, 9),
+
+            // Menampilkan Modal Pesan (Mengganti alert/confirm)
+            showMessage: (title, body) => {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-body').innerHTML = body; // Menggunakan innerHTML
+                document.getElementById('message-modal').classList.remove('hidden');
+                document.getElementById('message-modal').classList.add('flex');
+            },
+
+            // --- LOCAL STORAGE FUNCTIONS ---
+            loadData: () => {
+                const savedMenu = localStorage.getItem('warung_menu');
+                const savedOrders = localStorage.getItem('warung_orders');
+                const savedAccounts = localStorage.getItem('customer_accounts'); // NEW
+                
+                App.menu = savedMenu ? JSON.parse(savedMenu) : [];
+                App.orders = savedOrders ? JSON.parse(savedOrders) : [];
+                App.customerAccounts = savedAccounts ? JSON.parse(savedAccounts) : []; // NEW
+
+                // Seed data awal jika menu kosong
+                if (App.menu.length === 0) {
+                    App.menu = [
+                        { id: App.generateId(), name: "Mie Ayam Original", price: 12000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Mie Ayam Bakso", price: 15000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Es Teh Manis", price: 5000, status: "Tersedia" },
+                        { id: App.generateId(), name: "Bakso Urat", price: 18000, status: "Tersedia" },
+                    ];
+                    App.saveMenu();
+                }
+            },
+            saveMenu: () => {
+                localStorage.setItem('warung_menu', JSON.stringify(App.menu));
+            },
+            saveOrders: () => {
+                localStorage.setItem('warung_orders', JSON.stringify(App.orders));
+            },
+            saveAccounts: () => { // NEW
+                localStorage.setItem('customer_accounts', JSON.stringify(App.customerAccounts));
+            },
+            
+            // --- UI RENDER & NAVIGASI ---
+            updateHistoryUI: (currentViewId) => {
+                const historyEl = document.getElementById('view-history');
+                const path = ['view-homepage'];
+
+                if (currentViewId !== 'view-homepage') {
+                    if (currentViewId === 'view-cashier' && App.currentUser && App.currentUser.role === 'Kasir') {
+                        path.push(currentViewId); 
+                        path.push('cashier-dashboard');
+                    } else if (currentViewId === 'view-order' || currentViewId === 'view-promo' || currentViewId === 'view-customer-auth') {
+                        path.push(currentViewId);
+                    }
+                }
+                
+                const html = path.map((id, index) => {
+                    const title = App.viewTitles[id] || 'N/A';
+                    const isLast = index === path.length - 1;
+                    
+                    return `
+                        <span class="${isLast ? 'text-gray-600' : 'history-item'}">${title}</span>
+                        ${!isLast ? '<span class="history-separator">/</span>' : ''}
+                    `;
+                }).join('');
+
+                historyEl.innerHTML = html;
+                historyEl.classList.remove('hidden');
+            },
+
+            switchView: (viewId) => {
+                document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+                document.getElementById(viewId).classList.remove('hidden');
+                
+                // Logic Navigasi: Jika mau pesan makanan, cek status login
+                if (viewId === 'view-order') {
+                    if (App.isCustomer && App.currentUser) {
+                        document.getElementById('logged-in-customer-name').textContent = App.currentUser.name;
+                        App.renderOrderMenu();
+                    } else {
+                         // Arahkan ke halaman login/daftar jika belum login
+                        App.switchView('view-customer-auth');
+                        return; // Hentikan perpindahan ke view-order
+                    }
+                }
+                
+                if (viewId === 'view-cashier' && App.currentUser && App.currentUser.role === 'Kasir') App.renderCashierDashboard();
+
+                App.updateHistoryUI(viewId);
+            },
+
+            renderUI: () => {
+                const userChip = document.getElementById('user-chip');
+                const logoutBtn = document.getElementById('logout-btn');
+
+                if (App.currentUser) {
+                    // Cek Role User
+                    const role = App.currentUser.role === 'Kasir' ? 'Kasir' : 'Pelanggan';
+                    App.isCustomer = role === 'Pelanggan';
+
+                    userChip.textContent = `Login sebagai ${App.currentUser.name} (${role})`;
+                    userChip.classList.remove('hidden');
+                    logoutBtn.classList.remove('hidden');
+                    document.getElementById('nav-homepage').classList.add('hidden');
+                    document.getElementById('view-homepage').classList.add('hidden'); 
+                    
+                    // Arahkan Kasir ke dashboard, Pelanggan tetap di Beranda (kecuali jika berasal dari view-order)
+                    if (role === 'Kasir') {
+                        App.switchView('view-cashier'); 
+                    } else {
+                        // Jika sudah login sebagai pelanggan, tombol Pesan Makanan di Beranda harus langsung mengarah ke view-order
+                        document.getElementById('homepage-order-btn').dataset.view = 'view-order';
+                        App.switchView('view-homepage');
+                    }
+
+                } else {
+                    // User Logout
+                    App.isCustomer = false;
+                    userChip.classList.add('hidden');
+                    logoutBtn.classList.add('hidden');
+                    document.getElementById('nav-homepage').classList.remove('hidden');
+                    document.getElementById('homepage-order-btn').dataset.view = 'view-customer-auth'; // Default ke Auth
+
+                    if (document.querySelector('.view:not(.hidden)') === null) {
+                        App.switchView('view-homepage');
+                    }
+                }
+
+                // Update nav button active state (tetap untuk Beranda)
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const viewId = btn.dataset.view;
+                    btn.classList.remove('bg-green-500', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-800');
+                    if (document.getElementById(viewId) && !document.getElementById(viewId).classList.contains('hidden')) {
+                        btn.classList.add('bg-green-500', 'text-white');
+                        btn.classList.remove('bg-gray-200', 'text-gray-800');
+                    }
+                });
+            },
+            
+            // --- FUNGSI AUTENTIKASI PELANGGAN (NEW) ---
+            handleCustomerAuthSwitch: (targetTab) => {
+                document.querySelectorAll('.auth-tab').forEach(tab => {
+                    tab.classList.remove('active', 'text-gray-500');
+                    if (tab.dataset.tab === targetTab) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.add('text-gray-500');
+                    }
+                });
+                document.getElementById('auth-content-login').classList.add('hidden');
+                document.getElementById('auth-content-register').classList.add('hidden');
+                document.getElementById(`auth-content-${targetTab}`).classList.remove('hidden');
+            },
+            
+            handleCustomerRegister: () => {
+                const name = document.getElementById('reg-cust-name').value.trim();
+                const email = document.getElementById('reg-cust-email').value.trim();
+                const password = document.getElementById('reg-cust-password').value;
+
+                if (!name || !email || password.length < 6) {
+                    App.showMessage('Registrasi Gagal', 'Semua kolom wajib diisi, dan password minimal 6 karakter.');
+                    return;
+                }
+                if (App.customerAccounts.some(acc => acc.email === email)) {
+                    App.showMessage('Registrasi Gagal', 'Email ini sudah terdaftar. Silakan login atau gunakan email lain.');
+                    return;
+                }
+
+                const newAccount = {
+                    id: App.generateId(),
+                    name: name,
+                    email: email,
+                    password: password, // Dalam konteks lokal, kita simpan password tanpa hash (DEMO ONLY)
+                    role: 'Pelanggan'
+                };
+
+                App.customerAccounts.push(newAccount);
+                App.saveAccounts();
+                App.showMessage('Registrasi Berhasil', 'Akun Anda berhasil dibuat! Silakan masuk untuk memesan.');
+                
+                // Pindahkan ke tab Login
+                document.getElementById('login-cust-email').value = email;
+                App.handleCustomerAuthSwitch('login');
+            },
+
+            handleCustomerLogin: () => {
+                const email = document.getElementById('login-cust-email').value.trim();
+                const password = document.getElementById('login-cust-password').value;
+
+                const user = App.customerAccounts.find(acc => acc.email === email && acc.password === password);
+                
+                if (user) {
+                    App.currentUser = user;
+                    localStorage.setItem('logged_user', JSON.stringify(user)); // Simpan status login
+                    App.renderUI();
+                    App.switchView('view-order'); // Langsung diarahkan ke Pemesanan
+                    App.showMessage('Login Berhasil', `Halo, ${user.name}! Anda sekarang dapat mulai memesan.`);
+                } else {
+                    App.showMessage('Login Gagal', 'Email atau password salah. Coba lagi atau Daftar.');
+                }
+            },
+
+            // --- FUNGSI LOGOUT UMUM ---
+            handleGlobalLogout: () => {
+                const currentRole = App.currentUser?.role;
+                App.currentUser = null;
+                App.isCustomer = false;
+                localStorage.removeItem('logged_user'); // Hapus status login
+                
+                // Reset form login kasir (jika sebelumnya kasir)
+                if (currentRole === 'Kasir') {
+                    document.getElementById('cashier-login-form').classList.remove('hidden');
+                    document.getElementById('cashier-dashboard').classList.add('hidden');
+                }
+                
+                App.renderUI();
+                App.switchView('view-homepage');
+                App.showMessage('Logout', `Anda telah logout dari akun ${currentRole}.`);
+            },
+            
+            // --- LOGIKA KASIR (FIXED) ---
+            handleCashierLogin: () => {
+                const u = document.getElementById('cashier-username').value;
+                const p = document.getElementById('cashier-password').value;
+
+                if (u === App.kasirUser.username && p === App.kasirUser.password) {
+                    App.currentUser = App.kasirUser;
+                    localStorage.setItem('logged_user', JSON.stringify(App.kasirUser)); // Simpan status login
+                    
+                    document.getElementById('cashier-login-form').classList.add('hidden');
+                    document.getElementById('cashier-dashboard').classList.remove('hidden');
+                    
+                    document.querySelector('.cashier-tab-content:not(.hidden)')?.classList.add('hidden');
+                    document.getElementById('cashier-tab-orders').classList.remove('hidden');
+                    document.querySelector('.cashier-tab[data-tab="orders"]').classList.add('border-green-500'); 
+                    
+                    App.renderUI();
+                    App.renderCashierDashboard();
+                    App.showMessage('Login Berhasil', `Selamat datang, ${App.currentUser.name}! Anda sekarang dapat mengelola warung.`);
+
+                } else {
+                    App.showMessage('Login Gagal', 'Username atau password Kasir salah.');
+                }
+            },
+            
+            renderCashierDashboard: () => {
+                if (!App.currentUser) return;
+
+                App.renderOrderManagement();
+                App.renderMenuManagement();
+                App.renderSalesReport();
+            },
+
+            updateOrderStatus: (orderId, newStatus) => {
+                // *** FIX KRITIS: Pastikan hanya Kasir yang dapat mengubah status ***
+                if (!App.currentUser || App.currentUser.role !== 'Kasir') {
+                    App.showMessage('Akses Ditolak', 'Hanya Kasir yang dapat mengkonfirmasi pesanan.');
+                    return;
+                }
+                // ***************************************************************
+
+                const order = App.orders.find(o => o.id === orderId);
+                if (!order) return;
+
+                order.status = newStatus;
+                
+                if (newStatus === 'Selesai/Dibayar') {
+                    order.finishedAt = new Date().toISOString();
+                    App.printStruk(order, 'PEMBAYARAN');
+                    App.showMessage('Pesanan Selesai', `Pesanan ${order.customerName} telah diselesaikan.`);
+                } else if (newStatus === 'Diproses') {
+                    App.printStruk(order, 'PRODUKSI'); 
+                    App.showMessage('Pesanan Dikonfirmasi', `Pesanan ${order.customerName} dikonfirmasi dan Struk Dapur telah dicetak.`);
+                }
+                
+                App.saveOrders();
+                App.renderOrderManagement();
+                App.renderSalesReport();
+            },
+            // ... (Fungsi Kasir lainnya dan Pemesanan Pelanggan tidak berubah) ...
+
+            renderOrderManagement: () => {
+                const pending = App.orders.filter(o => o.status === 'Menunggu Konfirmasi Kasir');
+                const processing = App.orders.filter(o => o.status === 'Diproses');
+                
+                const renderOrder = (o, isProcessing = false) => {
+                    const detail = o.items.map(i => `${i.menuName} x${i.quantity}`).join(', ');
+                    
+                    const pendingButtons = `
+                        <div>
+                            <p class="text-sm text-gray-500 mb-2">Pemesan: ${o.customerName} | Bayar: ${o.paymentMethod}</p>
+                            <button onclick="App.updateOrderStatus('${o.id}', 'Diproses')" class="text-xs bg-green-500 hover:bg-green-600 text-white font-semibold py-1 px-3 rounded-full mr-2">Konfirmasi & Kirim Dapur</button>
+                        </div>
+                    `;
+
+                    const processingButtons = `
+                        <div>
+                            <p class="text-sm text-gray-500 mb-2">Pemesan: ${o.customerName}</p>
+                            <button onclick="App.printStruk(App.orders.find(o => o.id === '${o.id}'), 'PRODUKSI')" class="text-xs bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-1 px-3 rounded-full mr-2">Cetak Struk Dapur</button>
+                            <button onclick="App.updateOrderStatus('${o.id}', 'Selesai/Dibayar')" class="text-xs bg-gray-500 hover:bg-gray-600 text-white font-semibold py-1 px-3 rounded-full">Selesaikan Pesanan</button>
+                        </div>
+                    `;
+
+                    return `
+                        <div class="p-3 border border-gray-200 rounded-xl bg-white space-y-2">
+                            <p class="font-bold text-gray-800">Order ID: ${o.id.substring(0, 8)}... - Total: Rp ${o.totalPrice.toLocaleString('id-ID')}</p>
+                            <p class="text-sm text-gray-600">Detail: ${detail}</p>
+                            ${isProcessing ? processingButtons : pendingButtons}
+                        </div>
+                    `;
+                };
+
+                document.getElementById('orders-pending').innerHTML = pending.length > 0 ? pending.map(o => renderOrder(o, false)).join('') : '<p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>';
+                document.getElementById('orders-processing').innerHTML = processing.length > 0 ? processing.map(o => renderOrder(o, true)).join('') : '<p class="text-sm text-gray-500 italic">Tidak ada pesanan.</p>';
+            },
+
+            renderMenuManagement: () => {
+                const listEl = document.getElementById('manage-menu-list');
+                listEl.innerHTML = App.menu.map(m => `
+                    <div class="flex justify-between items-center p-3 border border-gray-200 rounded-xl bg-white">
+                        <div>
+                            <p class="font-semibold text-gray-800">${m.name} (Rp ${m.price.toLocaleString('id-ID')})</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full ${m.status === 'Tersedia' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${m.status}</span>
+                        </div>
+                        <button onclick="App.toggleMenuStatus('${m.id}')" class="text-xs bg-blue-500 hover:bg-blue-600 text-white font-semibold py-1 px-3 rounded-full">
+                            Ubah Status
+                        </button>
+                    </div>
+                `).join('');
+            },
+
+            toggleMenuStatus: (menuId) => {
+                const item = App.menu.find(m => m.id === menuId);
+                if (!item) return;
+
+                item.status = item.status === 'Tersedia' ? 'Habis' : 'Tersedia';
+                App.saveMenu();
+                App.renderMenuManagement();
+                App.renderOrderMenu(); 
+                App.showMessage('Status Menu Diperbarui', `Status ${item.name} diubah menjadi ${item.status}.`);
+            },
+            
+            addNewMenuItem: () => {
+                const name = document.getElementById('new-menu-name').value.trim();
+                const price = parseInt(document.getElementById('new-menu-price').value, 10);
+                
+                if (!name || isNaN(price) || price <= 0) {
+                    App.showMessage('Input Gagal', 'Nama menu dan harga yang valid wajib diisi.');
+                    return;
+                }
+                
+                App.menu.push({
+                    id: App.generateId(),
+                    name: name,
+                    price: price,
+                    status: "Tersedia"
+                });
+                
+                App.saveMenu();
+                App.renderMenuManagement();
+                App.renderOrderMenu();
+                
+                document.getElementById('new-menu-name').value = '';
+                document.getElementById('new-menu-price').value = '';
+                App.showMessage('Menu Ditambahkan', `${name} (Rp ${price.toLocaleString('id-ID')}) telah ditambahkan!`);
+            },
+
+            renderSalesReport: () => {
+                const finishedOrders = App.orders.filter(o => o.status === 'Selesai/Dibayar')
+                    .sort((a, b) => new Date(b.finishedAt) - new Date(a.finishedAt)); 
+                
+                const totalRevenue = finishedOrders.reduce((sum, o) => sum + o.totalPrice, 0); 
+                
+                const reportEl = document.getElementById('sales-report');
+                document.getElementById('total-revenue').textContent = `Total Revenue: Rp ${totalRevenue.toLocaleString('id-ID')}`;
+
+                if (finishedOrders.length === 0) {
+                    reportEl.innerHTML = '<p class="text-sm text-gray-500 italic">Belum ada penjualan yang diselesaikan.</p>';
+                    return;
+                }
+
+                reportEl.innerHTML = finishedOrders.map(o => {
+                    const detail = o.items.map(i => `${i.menuName} x${i.quantity}`).join(', ');
+                    const date = o.finishedAt ? new Date(o.finishedAt).toLocaleString('id-ID') : '-';
+                    return `
+                        <div class="p-3 border border-gray-200 rounded-xl bg-white text-sm">
+                            <p class="font-bold text-gray-800">Penjualan Tgl: ${date}</p>
+                            <p class="text-green-700 font-semibold">Total: Rp ${o.totalPrice.toLocaleString('id-ID')}</p>
+                            <p class="text-gray-600">Pemesan: ${o.customerName} | Detail: ${detail}</p>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            currentOrder: { items: [], total: 0, customerName: '' },
+
+            renderOrderMenu: () => {
+                const menuListEl = document.getElementById('menu-list');
+                const menuTersedia = App.menu.filter(m => m.status === 'Tersedia');
+                
+                // Atur nama pelanggan otomatis
+                App.currentOrder.customerName = App.currentUser.name;
+                document.getElementById('logged-in-customer-name').textContent = App.currentUser.name; // Perlu diupdate di sini juga
+                
+                if (menuTersedia.length === 0) {
+                    menuListEl.innerHTML = '<p class="col-span-4 text-gray-500 italic">Semua menu sedang habis.</p>';
+                    return;
+                }
+
+                menuListEl.innerHTML = menuTersedia.map(m => {
+                    const currentQuantity = App.currentOrder.items.find(i => i.menuId === m.id)?.quantity || 0;
+                    return `
+                        <div class="bg-white p-4 rounded-xl border border-gray-200 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-800">${m.name}</h4>
+                                <p class="text-green-600 font-semibold mb-2">Rp ${m.price.toLocaleString('id-ID')}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <button onclick="App.updateOrderQuantity('${m.id}', -1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-3 rounded-l-lg">-</button>
+                                <span class="font-bold w-8 text-center" id="qty-${m.id}">${currentQuantity}</span>
+                                <button onclick="App.updateOrderQuantity('${m.id}', 1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-3 rounded-r-lg">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                App.renderOrderSummary();
+            },
+
+            updateOrderQuantity: (menuId, delta) => {
+                const item = App.menu.find(m => m.id === menuId);
+                if (!item) return;
+
+                let orderItem = App.currentOrder.items.find(i => i.menuId === menuId);
+
+                if (!orderItem) {
+                    orderItem = { menuId: menuId, menuName: item.name, price: item.price, quantity: 0, subtotal: 0 };
+                    App.currentOrder.items.push(orderItem);
+                }
+
+                orderItem.quantity += delta;
+
+                if (orderItem.quantity < 0) orderItem.quantity = 0;
+                
+                if (orderItem.quantity === 0) {
+                    App.currentOrder.items = App.currentOrder.items.filter(i => i.menuId !== menuId);
+                } else {
+                    orderItem.subtotal = orderItem.quantity * orderItem.price;
+                }
+                
+                const qtyEl = document.getElementById(`qty-${menuId}`);
+                if (qtyEl) qtyEl.textContent = orderItem.quantity;
+
+                App.renderOrderSummary();
+            },
+
+            renderOrderSummary: () => {
+                const summaryItemsEl = document.getElementById('summary-items');
+                const totalEl = document.getElementById('summary-total');
+                const processBtn = document.getElementById('process-order-btn');
+
+                App.currentOrder.total = App.currentOrder.items.reduce((sum, i) => sum + i.subtotal, 0);
+
+                if (App.currentOrder.items.length === 0) {
+                    summaryItemsEl.innerHTML = '<p class="text-gray-500 italic">Belum ada item dipilih.</p>';
+                    processBtn.disabled = true;
+                } else {
+                    summaryItemsEl.innerHTML = App.currentOrder.items.map(i => `
+                        <p class="text-sm text-gray-700">${i.menuName} (${i.price.toLocaleString('id-ID')}) x${i.quantity} = Rp ${i.subtotal.toLocaleString('id-ID')}</p>
+                    `).join('');
+                    processBtn.disabled = false;
+                }
+
+                totalEl.textContent = `Rp ${App.currentOrder.total.toLocaleString('id-ID')}`;
+            },
+
+            processOrder: () => {
+                // *** FIX KRITIS: Pastikan hanya Pelanggan yang dapat memproses pesanan ***
+                if (!App.currentUser || App.currentUser.role !== 'Pelanggan') {
+                    App.showMessage('Akses Ditolak', 'Anda harus login sebagai Pelanggan untuk memproses pesanan.');
+                    return;
+                }
+                // ***************************************************************
+                
+                const customerName = App.currentUser.name;
+                const paymentMethod = document.getElementById('payment-method').value;
+                
+                if (App.currentOrder.items.length === 0) {
+                    App.showMessage('Input Gagal', 'Anda harus memilih minimal satu item.');
+                    return;
+                }
+
+                const newOrder = {
+                    id: App.generateId(),
+                    customerName: customerName,
+                    customerEmail: App.currentUser.email, // Simpan email pelanggan
+                    items: App.currentOrder.items,
+                    totalPrice: App.currentOrder.total,
+                    paymentMethod: paymentMethod, 
+                    status: 'Menunggu Konfirmasi Kasir',
+                    createdAt: new Date().toISOString()
+                };
+
+                App.orders.push(newOrder);
+                App.saveOrders();
+                
+                App.printStruk(newOrder, 'PESANAN');
+
+                // Reset pesanan
+                App.currentOrder = { items: [], total: 0, customerName: '' };
+                App.renderOrderMenu();
+            }
+        };
+
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            App.loadData();
+            
+            // Cek status login pelanggan yang tersimpan
+            const savedUser = localStorage.getItem('logged_user');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                // FIX: Pastikan properti role ada saat memuat user dari local storage
+                if (user.role === 'Pelanggan' || user.role === 'Kasir') { 
+                    App.currentUser = user;
+                    App.isCustomer = user.role === 'Pelanggan';
+                }
+            }
+            App.renderUI();
+            
+            // Navigasi Top Bar (Hanya Beranda)
+            document.getElementById('nav-homepage').addEventListener('click', () => {
+                App.switchView('view-homepage');
+                App.renderUI();
+            });
+
+            // Navigasi dari Homepage (Aksi Utama)
+            document.getElementById('homepage-order-btn').addEventListener('click', (e) => {
+                const targetView = e.currentTarget.dataset.view;
+                App.switchView(targetView);
+                App.renderUI();
+            });
+
+            document.getElementById('homepage-cashier-btn').addEventListener('click', () => {
+                App.switchView('view-cashier');
+                App.renderUI();
+            });
+            
+            document.getElementById('homepage-promo-btn').addEventListener('click', () => {
+                App.switchView('view-promo');
+                App.renderUI();
+            });
+
+
+            // AUTENTIKASI PELANGGAN (NEW)
+            document.getElementById('auth-tab-login').addEventListener('click', () => App.handleCustomerAuthSwitch('login'));
+            document.getElementById('auth-tab-register').addEventListener('click', () => App.handleCustomerAuthSwitch('register'));
+            
+            document.getElementById('register-customer-btn').addEventListener('click', App.handleCustomerRegister);
+            document.getElementById('login-customer-btn').addEventListener('click', App.handleCustomerLogin);
+
+
+            // Kasir
+            document.getElementById('login-cashier-btn').addEventListener('click', App.handleCashierLogin);
+            document.getElementById('logout-btn').addEventListener('click', App.handleGlobalLogout);
+            document.getElementById('add-menu-btn').addEventListener('click', App.addNewMenuItem);
+            
+            // Reset Data Lokal Button
+            document.getElementById('reset-data-btn').addEventListener('click', () => {
+                localStorage.clear();
+                App.loadData();
+                App.currentUser = null;
+                App.isCustomer = false;
+                App.currentOrder = { items: [], total: 0, customerName: '' };
+                App.renderUI();
+                App.showMessage('Reset Berhasil', 'Semua data menu, pesanan, dan akun lokal telah dihapus dan di-reset ke data awal.');
+            });
+
+
+            // Tab Kasir
+            document.querySelectorAll('.cashier-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.cashier-tab').forEach(t => t.classList.remove('border-green-500'));
+                    tab.classList.add('border-green-500');
+
+                    document.querySelectorAll('.cashier-tab-content').forEach(c => c.classList.add('hidden'));
+                    document.getElementById(`cashier-tab-${tab.dataset.tab}`).classList.remove('hidden');
+
+                    if (tab.dataset.tab === 'orders') App.renderOrderManagement();
+                    if (tab.dataset.tab === 'menu') App.renderMenuManagement();
+                    if (tab.dataset.tab === 'report') App.renderSalesReport();
+                });
+            });
+
+            // Pemesanan Pelanggan
+            document.getElementById('process-order-btn').addEventListener('click', App.processOrder);
+            
+            // Modal
+            document.getElementById('modal-close-btn').addEventListener('click', () => {
+                document.getElementById('message-modal').classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>

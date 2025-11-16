@@ -1,0 +1,31 @@
+@startuml Alur Pesanan & Pembayaran Pelanggan
+autonumber
+
+actor Pelanggan
+participant UI as "Antarmuka Pemesanan"
+participant App as "Aplikasi Kasir (JS)"
+database LocalStorage as "Penyimpanan Lokal (Menu/Orders)"
+
+== Pemesanan & Pembayaran ==
+
+Pelanggan -> UI: Akses laman Pesan Makanan
+UI -> App: Render Menu & Summary
+App -> LocalStorage: Ambil data Menu
+
+Pelanggan -> UI: Memilih item menu (+)
+UI -> App: updateOrderQuantity()
+App -> UI: Update kuantitas & total
+
+Pelanggan -> UI: Mengisi Nama & Pilih Metode Bayar
+Pelanggan -> UI: Klik "BAYAR & CETAK STRUK"
+
+UI -> App: processOrder(DataPesanan)
+App -> App: Validasi Data
+App -> LocalStorage: Simpan Pesanan Baru\n(Status: Menunggu Konfirmasi Kasir)
+
+App -> App: printStruk(Pesanan, "PESANAN")
+App -> UI: Tampilkan Modal Struk Pesanan
+
+Pelanggan -> UI: OK / Cetak Struk
+App -> UI: Reset keranjang belanja
+@enduml
