@@ -1,0 +1,72 @@
+@startuml Component Diagram - Sistem Pendaftaran UMY (Detail)
+title Component Diagram - Sistem Pendaftaran UMY (Detail)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rect
+
+package "Frontend" {
+  component "Web Client" as Web
+  component "Mobile Client" as Mobile
+}
+
+package "Backend - Core" {
+  component "Pendaftaran Service" as Pendaftaran
+  component "Pembayaran Service" as Pembayaran
+  component "Auth Service (KGC/SSO)" as Auth
+  component "Notifikasi Service" as Notif
+  component "Laporan Service" as Laporan
+}
+
+package "Integrations" {
+  component "Payment Gateway (Midtrans)" as Gateway
+  component "Email Gateway" as EmailGW
+  component "WhatsApp Gateway" as WAGW
+}
+
+database "DB_Pendaftar" as DBP
+database "DB_Akademik" as DBA
+
+' Interfaces
+interface IF_Pendaftaran
+interface IF_Pembayaran
+interface IF_Auth
+interface IF_Notifikasi
+interface IF_Laporan
+
+' Client -> Backend
+Web --> IF_Pendaftaran
+Mobile --> IF_Pendaftaran
+
+' Provided / Required mapping
+Pendaftaran ..> DBP : persists
+Pendaftaran ..> DBA : read program studi
+Pendaftaran --> IF_Pembayaran
+Pembayaran --> IF_Auth : (cek saldo/token)
+Pembayaran --> IF_Pembayaran
+Pendaftaran --> IF_Notifikasi
+Laporan --> IF_Laporan
+Laporan ..> DBP : read
+Pendaftaran --> IF_Auth
+
+' Implementations
+Pendaftaran --> IF_Pendaftaran
+Pembayaran --> IF_Pembayaran
+Auth --> IF_Auth
+Notif --> IF_Notifikasi
+Laporan --> IF_Laporan
+
+' External Gateways
+Pembayaran --> Gateway : call API
+Notif --> EmailGW : send email
+Notif --> WAGW : send WA
+
+' Notes
+note left of Pendaftaran
+  - submitForm()
+  - validateDocuments()
+  - attachFiles()
+  - triggerPayment()
+end note
+
+@enduml

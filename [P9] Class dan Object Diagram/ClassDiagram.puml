@@ -1,0 +1,61 @@
+@startuml
+skinparam style strictuml
+skinparam ClassAttributeIcone true
+skinparam shadowing false
+
+package "Warung Mie Bakso Gilar Gilar - Domain Inti" {
+
+    class Pelanggan {
+        - nama : String
+        + membuatPesanan()
+    }
+
+    class MenuItem {
+        - id : String
+        - nama : String
+        - harga : Number
+        - status : String
+    }
+
+    class Kasir {
+        - nama : String
+        + login()
+        + konfirmasiPesanan()
+        + selesaikanPenjualan()
+        + kelolaMenu()
+    }
+
+    class Order {
+        - id : String
+        - customerName : String
+        - totalPrice : Number
+        - paymentMethod : String
+        - status : String
+        + hitungTotal()
+        + cetakStruk()
+    }
+
+    class OrderItem {
+        - quantity : Number
+        - subtotal : Number
+    }
+
+    ' --- RELASI INTI --- '
+
+    ' Association: Pelanggan -> Order '
+    Pelanggan "1" --> "0..*" Order : membuat >
+
+    ' Composition: Order -> OrderItem '
+    Order "1" *-- "1..*" OrderItem : berisi >
+
+    ' Association: OrderItem -> MenuItem '
+    OrderItem "0..*" --> "1" MenuItem : merujuk pada >
+
+    ' Dependency: Kasir -> Order '
+    Kasir ..> Order : mengelola status >
+
+    ' Dependency: Kasir -> MenuItem '
+    Kasir ..> MenuItem : ubah ketersediaan >
+}
+
+@enduml

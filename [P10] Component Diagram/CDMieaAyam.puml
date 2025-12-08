@@ -1,0 +1,75 @@
+@startuml Component Diagram - Mie Ayam Gilar Gilir (Detail)
+title Component Diagram - Mie Ayam Gilar Gilir (Detail)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rect
+
+package "Frontend" {
+  component "Web Client (Admin/Kasir)" as WebAdmin
+  component "Mobile Client (Pelanggan)" as MobileCust
+}
+
+package "Backend - Core" {
+  component "Order Service" as Order
+  component "Menu & Inventory Service" as MenuInv
+  component "Auth & User Service" as Auth
+  component "Payment Service" as Payment
+  component "Notification Service" as Notif
+  component "Report & Analytics Service" as Report
+}
+
+package "Integrations" {
+  component "Payment Gateway (GoPay/OVO/etc)" as Gateway
+  component "Delivery Service API (GoSend/GrabExpress)" as DeliveryAPI
+  component "SMS Gateway" as SMSGW
+}
+
+database "DB_Pesanan" as DBPesan
+database "DB_Menu_Stok" as DBMenu
+database "DB_User_Auth" as DBUser
+
+' Interfaces
+interface IF_Order
+interface IF_MenuInv
+interface IF_Auth
+interface IF_Payment
+interface IF_Notif
+interface IF_Report
+
+' Client -> Backend
+MobileCust --> IF_Order : create order
+WebAdmin --> IF_Order : manage/process order
+WebAdmin --> IF_MenuInv : manage menu/stock
+
+' Provided / Required mapping (Service Dependencies)
+Order ..> DBPesan : persists
+Order ..> DBMenu : read item price/stock
+Order --> IF_Payment : trigger payment
+Order --> IF_Notif : trigger status update
+Payment ..> DBPesan : update status
+Payment ..> DBUser : read user token/balance
+Report ..> DBPesan : read for sales
+Report ..> DBMenu : read for stock level
+
+' Implementations
+Order --> IF_Order
+MenuInv --> IF_MenuInv
+Auth --> IF_Auth
+Payment --> IF_Payment
+Notif --> IF_Notif
+Report --> IF_Report
+
+' External Gateways
+Payment --> Gateway : call API
+Order --> DeliveryAPI : request pickup
+Notif --> SMSGW : send SMS updates
+
+' Notes
+note left of Order
+  - createOrder()
+  - updateStatus(Kitchen, Ready, Done)
+  - checkPrice()
+end note
+
+@enduml
