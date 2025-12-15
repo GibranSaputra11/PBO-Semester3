@@ -1,0 +1,68 @@
+@startuml Judul Diagram 
+
+title Diagram Komunikasi Aplikasi Kasir Gilar Gilar 
+ 
+' Mendefinisikan Aktor dan Partisipan actor Pelanggan participant "Browser (UI)" as UI participant "Aplikasi (JavaScript)" as App database "Local Storage" as DB actor Kasir 
+ 
+' Styling (Opsional, tapi membuat lebih jelas) 
+skinparam participant { 
+    BackgroundColor LightBlue 
+    BorderColor Blue 
+} 
+skinparam database { 
+    BackgroundColor LightYellow 
+    BorderColor Orange 
+} 
+skinparam actor { 
+    BackgroundColor LightGreen 
+    BorderColor Green 
+} 
+ 
+' == Skenario 1: Pelanggan Membuat Pesanan == group Proses Pemesanan Pelanggan 
+    Pelanggan -> UI : 1. Membuka halaman & Login 
+    UI -> App : (Cek status login) 
+    App --> UI : (Sudah login) 
+     
+    UI -> App : 2. Minta Muat Menu 
+    App -> DB : loadData() [Menu]     DB --> App : Data Menu 
+    App -> UI : renderOrderMenu() 
+    UI --> Pelanggan : 3. Menampilkan Daftar Menu 
+ 
+    Pelanggan -> UI : 4. Menambah item ke keranjang (klik +) 
+    UI -> App : updateOrderQuantity(id, +1) 
+    App -> UI : renderOrderSummary() 
+    UI --> Pelanggan : 5. Menampilkan update keranjang (total) 
+ 
+    Pelanggan -> UI : 6. Klik "BAYAR & CETAK STRUK" 
+    UI -> App : processOrder() 
+    App -> App : 7. Buat Objek Order (id, items, status 'Menunggu') 
+    App -> DB : 8. saveOrders(orderBaru) 
+    DB --> App : (Sukses Tersimpan) 
+    App -> UI : 9. showMessage('Pesanan Diterima!') 
+    App -> UI : (Merender ulang menu/reset keranjang) 
+    UI --> Pelanggan : 10. Menampilkan notifikasi sukses end 
+ 
+' Pemisah Skenario 
+... ... 
+ 
+' == Skenario 2: Kasir Mengelola Pesanan == group Proses Konfirmasi Kasir 
+    Kasir -> UI : 1. Login sebagai Kasir 
+    UI -> App : handleCashierLogin() 
+    App --> UI : (Login sukses) 
+     
+    UI -> App : 2. Muat Dashboard (Tab Pesanan) 
+    App -> DB : loadData() [Orders] 
+    DB --> App : 3. Daftar Pesanan (termasuk yang 'Menunggu') 
+    App -> UI : renderOrderManagement() 
+    UI --> Kasir : 4. Menampilkan pesanan 'Menunggu' 
+ 
+    Kasir -> UI : 5. Klik "Konfirmasi & Kirim Dapur" 
+    UI -> App : updateOrderStatus(orderId, 'Diproses') 
+    App -> App : 6. Ubah status order di memori 
+    App -> DB : 7. saveOrders() [Update status] 
+    DB --> App : (Sukses Tersimpan) 
+    App -> UI : 8. showMessage('Pesanan Dikonfirmasi') 
+    App -> UI : renderOrderManagement() [Refresh list] 
+    UI --> Kasir : 9. Menampilkan notifikasi & memindahkan pesanan end 
+ 
+@enduml 

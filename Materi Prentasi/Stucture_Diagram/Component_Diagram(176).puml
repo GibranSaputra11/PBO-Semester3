@@ -1,0 +1,140 @@
+@startuml
+title Component Diagram - Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rect
+
+package "Frontend" {
+  component "Web/Mobile Client" as Client
+}
+
+package "Backend - Core" {
+  component "Auth Service" as Auth
+  component "Menu Service" as MenuService
+  component "Order Service" as OrderService
+  component "Payment Service" as PaymentService
+  component "Cashier Service" as CashierService
+  component "Report Service" as ReportService
+}
+
+database "DB_User" as DBUser
+database "DB_Menu" as DBMenu
+database "DB_Order" as DBOrder
+database "DB_Report" as DBReport
+
+package "Integrations" {
+  component "Payment Gateway" as PaymentGateway
+}
+
+' ===========================
+' Interfaces
+' ===========================
+interface IF_Auth
+interface IF_Menu
+interface IF_Order
+interface IF_Payment
+interface IF_Cashier
+interface IF_Report
+
+' ===========================
+' Client → Backend
+' ===========================
+Client --> IF_Auth
+Client --> IF_Menu
+Client --> IF_Order
+Client --> IF_Payment
+Client --> IF_Cashier
+Client --> IF_Report
+
+' ===========================
+' Implementations
+' ===========================
+Auth --> IF_Auth
+MenuService --> IF_Menu
+OrderService --> IF_Order
+PaymentService --> IF_Payment
+CashierService --> IF_Cashier
+ReportService --> IF_Report
+
+' ===========================
+' Database Relations
+' ===========================
+Auth ..> DBUser : validate login/logout
+MenuService ..> DBMenu : read/write menu
+OrderService ..> DBOrder : save order
+PaymentService ..> DBOrder : update payment status
+CashierService ..> DBOrder : update order status
+ReportService ..> DBReport : read sales data
+
+' ===========================
+' Integration
+' ===========================
+PaymentService --> PaymentGateway : process payment
+
+' ===========================
+' Notes (Optional)
+' ===========================
+note right of MenuService
+  - melihat daftar menu
+  - mengelola menu
+end note
+
+note right of OrderService
+  - membuat pesanan
+  - konfirmasi pesanan
+end note
+
+note right of CashierService
+  - mengubah status pesanan
+  - konfirmasi dari kasir
+end note
+
+note right of ReportService
+  - melihat laporan penjualan
+end note
+
+@enduml
+
+
+
+
+@startuml
+allowmixing
+title Composite Structure Diagram - Order Service
+
+skinparam classAttributeIconSize 0
+
+class OrderService {
+  +createOrder()
+  +confirmOrder()
+  +calculateTotal()
+}
+
+' ================= Internal Structure =================
+rectangle OrderService {
+
+  component "OrderController" as Ctrl
+  component "OrderValidator" as Validator
+  component "OrderCalculator" as Calc
+  component "OrderRepository" as Repo
+  component "NotificationAdapter" as Notif
+  component "PaymentAdapter" as PayAdapter
+
+}
+
+' ================= Ports =================
+Ctrl -[#000]-o "OrderPort"
+Repo -[#000]-o "DataPort"
+Notif -[#000]-o "NotifPort"
+PayAdapter -[#000]-o "PaymentPort"
+
+' ================= Connections =================
+Ctrl --> Validator
+Ctrl --> Calc
+Ctrl --> Repo
+Ctrl --> Notif
+Ctrl --> PayAdapter
+Validator --> Repo
+
+@enduml

@@ -1,0 +1,49 @@
+@startuml left to right direction 
+ 
+'====== STYLE WARNA ====== skinparam usecase 
+{ 
+  BackgroundColor #f1c27d 
+  BorderColor Black 
+  FontColor Black 
+} 
+skinparam actor {   BorderColor Black 
+  FontColor Black 
+} 
+skinparam rectangle { 
+  BorderColor Black 
+  FontColor Black 
+} 
+ 
+title Use Case Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar 
+ 
+actor Pelanggan 
+actor Kasir 
+ 
+rectangle "Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso 
+Gilar Gilar" { 
+ 
+    usecase "Melihat Daftar Menu" as U1     usecase "Melakukan Pemesanan" as U2 
+    usecase "Melakukan Transaksi Pembayaran" as U3 
+ 
+    usecase "Mengkonfirmasi Pemesanan" as U4     usecase "Mengelola Menu" as U5 
+    usecase "Melihat Laporan Penjualan" as U6 
+ 
+    usecase "Login" as U7 
+    usecase "Logout" as U8 
+ 
+    Pelanggan --> U1 
+    Pelanggan --> U2 
+    Pelanggan --> U3 
+ 
+    Kasir --> U4 
+    Kasir --> U5 
+    Kasir --> U6 
+ 
+ 
+    U4 ..> U7 : <<include>> 
+    U5 ..> U7 : <<include>> 
+    U6 ..> U7 : <<include>> 
+    U8 ..> U7 : <<extend>> 
+} 
+ 
+@enduml 

@@ -1,0 +1,38 @@
+@startuml
+title Composite Structure Diagram - Order Service
+
+skinparam classAttributeIconSize 0
+
+class OrderService {
+  +createOrder()
+  +confirmOrder()
+  +calculateTotal()
+}
+
+' ================= Internal Structure =================
+rectangle OrderService {
+
+  component "OrderController" as Ctrl
+  component "OrderValidator" as Validator
+  component "OrderCalculator" as Calc
+  component "OrderRepository" as Repo
+  component "NotificationAdapter" as Notif
+  component "PaymentAdapter" as PayAdapter
+
+}
+
+' ================= Ports =================
+Ctrl -[#000]-o "OrderPort"
+Repo -[#000]-o "DataPort"
+Notif -[#000]-o "NotifPort"
+PayAdapter -[#000]-o "PaymentPort"
+
+' ================= Connections =================
+Ctrl --> Validator
+Ctrl --> Calc
+Ctrl --> Repo
+Ctrl --> Notif
+Ctrl --> PayAdapter
+Validator --> Repo
+
+@enduml

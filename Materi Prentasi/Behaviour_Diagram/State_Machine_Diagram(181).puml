@@ -1,0 +1,67 @@
+@startuml title **State Machine - Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar** 
+ 
+skinparam backgroundColor #ffffffff skinparam state { 
+  BackgroundColor #ffffffff 
+  BorderColor #a97142 
+  FontSize 14 
+  FontColor #4e342e 
+  RoundCorner 20 
+} 
+ 
+[*] --> Login : Mulai Aplikasi 
+ 
+state "Proses Login" as Login { 
+  [*] --> MemasukkanData 
+  MemasukkanData --> ValidasiData : Klik 'Login' 
+  ValidasiData --> [*] : Gagal Login 
+  ValidasiData --> Berhasil : Data Valid 
+  Berhasil --> [*] : Masuk Sistem 
+} 
+ 
+Login --> MelihatMenu : Login Berhasil 
+ 
+state "Melihat Menu" as MelihatMenu { 
+  [*] --> MenampilkanDaftarMenu 
+  MenampilkanDaftarMenu --> MemilihMenu : Pengguna memilih item 
+  MemilihMenu --> [*] : Lanjut ke Pemesanan 
+} 
+ 
+MelihatMenu --> MelakukanPemesanan : Pilih Menu 
+ 
+state "Melakukan Pemesanan" as MelakukanPemesanan { 
+  [*] --> InputPesanan 
+  InputPesanan --> KonfirmasiPesanan : Tekan 'Pesan' 
+  KonfirmasiPesanan --> [*] : Pesanan dikirim ke Kasir 
+} 
+ 
+MelakukanPemesanan --> KonfirmasiKasir : Pesanan Masuk 
+ 
+state "Konfirmasi Kasir" as KonfirmasiKasir { 
+  [*] --> MenungguKonfirmasi 
+  MenungguKonfirmasi --> Dikonfirmasi : Kasir menerima pesanan 
+  Dikonfirmasi --> [*] : Siap untuk pembayaran 
+} 
+ 
+KonfirmasiKasir --> Pembayaran : Pesanan Dikonfirmasi 
+ 
+state "Pembayaran" as Pembayaran { 
+  [*] --> MenungguPembayaran 
+  MenungguPembayaran --> PembayaranBerhasil : Transaksi sukses 
+  MenungguPembayaran --> PembayaranGagal : Transaksi gagal 
+  PembayaranBerhasil --> [*] : Status = Terbayar 
+  PembayaranGagal --> [*] : Status = Gagal 
+} 
+ 
+Pembayaran --> ProsesPesanan : PembayaranBerhasil 
+ 
+state "Proses Pesanan" as ProsesPesanan { 
+  [*] --> MenyiapkanPesanan 
+  MenyiapkanPesanan --> SiapDisajikan : Selesai dimasak 
+  SiapDisajikan --> [*] : Menunggu Diambil 
+} 
+ 
+ProsesPesanan --> Selesai : Pesanan Selesai 
+Selesai --> Logout : Pengguna Keluar 
+Logout --> [*] 
+ 
+@enduml

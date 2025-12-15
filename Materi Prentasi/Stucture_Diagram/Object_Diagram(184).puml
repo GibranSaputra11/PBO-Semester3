@@ -1,0 +1,65 @@
+@startuml ObjectDiagram
+skinparam style strictuml
+skinparam shadowing false
+
+object pelanggan1 <<Pelanggan>> {
+    nama = "Gibran"
+}
+
+object kasir1 <<Kasir>> {
+    nama = "Ardi"
+}
+
+object order1 <<Order>> {
+    id = "O1"
+    customerName = "Gibran"
+    totalPrice = 25000
+    paymentMethod = "Tunai"
+    status = "Diproses"
+}
+
+object itemMenu1 <<MenuItem>> {
+    id = "M1"
+    nama = "Mie Bakso"
+    harga = 20000
+    status = "Tersedia"
+}
+
+object itemMenu2 <<MenuItem>> {
+    id = "M2"
+    nama = "Es Teh"
+    harga = 5000
+    status = "Tersedia"
+}
+
+object orderItem1 <<OrderItem>> {
+    quantity = 1
+    subtotal = 20000
+}
+
+object orderItem2 <<OrderItem>> {
+    quantity = 1
+    subtotal = 5000
+}
+
+' --- RELASI OBJECT ---
+
+' Pelanggan membuat order '
+pelanggan1 --> order1 : membuat
+
+' Order berisi orderItem '
+order1 *-- orderItem1
+order1 *-- orderItem2
+
+' OrderItem merujuk ke menu item '
+orderItem1 --> itemMenu1
+orderItem2 --> itemMenu2
+
+' Kasir mengelola order '
+kasir1 --> order1 : mengelola
+
+' Kasir mengelola menu '
+kasir1 --> itemMenu1
+kasir1 --> itemMenu2
+
+@enduml

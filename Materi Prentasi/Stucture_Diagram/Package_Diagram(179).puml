@@ -1,0 +1,69 @@
+@startuml
+title Package Diagram - Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar
+
+skinparam packageStyle rectangle
+
+package "Frontend" {
+  class "Web/Mobile UI" as UI
+}
+
+package "Backend" {
+
+  package "Auth Module" {
+    class AuthService
+    class UserSession
+  }
+
+  package "Menu Module" {
+    class MenuService
+    class MenuRepository
+  }
+
+  package "Order Module" {
+    class OrderService
+    class OrderRepository
+  }
+
+  package "Payment Module" {
+    class PaymentService
+  }
+
+  package "Cashier Module" {
+    class CashierService
+  }
+
+  package "Report Module" {
+    class ReportService
+  }
+}
+
+package "Database" {
+  class DBUser
+  class DBMenu
+  class DBOrder
+  class DBReport
+}
+
+package "External Systems" {
+  class PaymentGateway
+}
+
+' ================= Links =======================
+
+UI --> AuthService
+UI --> MenuService
+UI --> OrderService
+UI --> PaymentService
+UI --> CashierService
+UI --> ReportService
+
+AuthService --> DBUser
+MenuService --> DBMenu
+OrderService --> DBOrder
+CashierService --> DBOrder
+PaymentService --> DBOrder
+ReportService --> DBReport
+
+PaymentService --> PaymentGateway
+
+@enduml
