@@ -1,13 +1,21 @@
-@startuml  classDiagram
-skinparam style strictuml
-skinparam ClassAttributeIcone true
-skinparam shadowing false
+@startuml p
+title UML Class Diagram - Warung Mie Bakso Gilar Gilar
 
-package "Warung Mie Bakso Gilar Gilar - Domain Inti" {
+skinparam classAttributeIconSize 10
+
+package "Domain Inti" {
 
     class Pelanggan {
         - nama : String
-        + membuatPesanan()
+        + membuatPesanan() : Order
+    }
+
+    class Kasir {
+        - nama : String
+        + login() : void
+        + konfirmasiPesanan(order : Order) : void
+        + selesaikanPenjualan(order : Order) : void
+        + kelolaMenu(menu : MenuItem) : void
     }
 
     class MenuItem {
@@ -15,47 +23,30 @@ package "Warung Mie Bakso Gilar Gilar - Domain Inti" {
         - nama : String
         - harga : Number
         - status : String
-    }
-
-    class Kasir {
-        - nama : String
-        + login()
-        + konfirmasiPesanan()
-        + selesaikanPenjualan()
-        + kelolaMenu()
+        + updateStatus(status : String) : void
     }
 
     class Order {
         - id : String
-        - customerName : String
         - totalPrice : Number
         - paymentMethod : String
         - status : String
-        + hitungTotal()
-        + cetakStruk()
+        + hitungTotal() : Number
+        + cetakStruk() : void
+        + updateStatus(status : String) : void
     }
 
     class OrderItem {
         - quantity : Number
         - subtotal : Number
+        + hitungSubtotal() : Number
     }
 
-    ' --- RELASI INTI --- '
-
-    ' Association: Pelanggan -> Order '
-    Pelanggan "1" --> "0..*" Order : membuat >
-
-    ' Composition: Order -> OrderItem '
-    Order "1" *-- "1..*" OrderItem : berisi >
-
-    ' Association: OrderItem -> MenuItem '
-    OrderItem "0..*" --> "1" MenuItem : merujuk pada >
-
-    ' Dependency: Kasir -> Order '
-    Kasir ..> Order : mengelola status >
-
-    ' Dependency: Kasir -> MenuItem '
-    Kasir ..> MenuItem : ubah ketersediaan >
+    Pelanggan "1" --> "0..*" Order : membuat
+    Order "1" *-- "1..*" OrderItem : berisi
+    OrderItem "0..*" --> "1" MenuItem : menggunakan
+    Kasir ..> Order : memproses
+    Kasir ..> MenuItem : mengelola
 }
 
 @enduml
