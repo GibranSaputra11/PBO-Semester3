@@ -1,15 +1,15 @@
-@startuml 
-title Interaction Diagram (Sequence) - Proses Pemesanan Makanan - Warung Gilar Gilar
+    @startuml 
+    title Interaction Diagram (Sequence) - Proses Pemesanan Makanan - Warung Gilar Gilar
 
-actor Pelanggan
-participant "Aplikasi Pemesanan" as App
-participant "Server Warung Gilar Gilar" as Server
-database Database
+    actor Pelanggan
+    participant "Aplikasi Pemesanan" as App
+    participant "Server Warung Gilar Gilar" as Server
+    database Database
 
-Pelanggan -> App : Pilih Menu & Jumlah
-App -> Server : requestBuatPesanan()
-Server -> Database : simpanDataPesanan()
-Server --> App : respon pesanan dibuat
-App --> Pelanggan : Tampilkan ringkasan pesanan
+    Pelanggan -> App : Pilih Menu & Jumlah
+    App -> Server : requestBuatPesanan()
+    Server -> Database : simpanDataPesanan()
+    Server --> App : respon pesanan dibuat
+    App --> Pelanggan : Tampilkan ringkasan pesanan
 
-@enduml
+    @enduml
