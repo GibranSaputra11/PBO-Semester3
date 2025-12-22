@@ -1,4 +1,4 @@
-@startuml
+@startuml 
 title Component Diagram - Sistem Manajemen Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar
 
 skinparam componentStyle rectangle
@@ -99,7 +99,7 @@ end note
 
 
 
-@startuml
+@startuml p
 allowmixing
 title Composite Structure Diagram - Order Service
 

@@ -1,61 +1,15 @@
-@startuml WarungGilarGilarIOD
-title Interaction Overview Diagram - Warung Gilar Gilar
+@startuml 
+title Interaction Diagram (Sequence) - Proses Pemesanan Makanan - Warung Gilar Gilar
 
-start
-:Tiba di Homepage (view-homepage);
+actor Pelanggan
+participant "Aplikasi Pemesanan" as App
+participant "Server Warung Gilar Gilar" as Server
+database Database
 
-:Pilih Aksi Utama;
-
-' ========================
-'  ALUR 1 : PELANGGAN
-' ========================
-if (Pilih Pesan Makanan?) then (Ya)
-
-partition "Alur Pelanggan" {
-
-    :Pilih Pesan Makanan;
-
-    :Cek Login Pelanggan;
-
-    if (Sudah Login?) then (Tidak)
-        :Interaksi Autentikasi Pelanggan <<call>>;
-    endif
-
-    :Langsung ke Pemesanan;
-
-    :Interaksi Proses Pemesanan <<call>>;
-
-    :Selesai (Pelanggan);
-}
-
-stop
-
-else (Tidak)
-
-' ========================
-'  ALUR 2 : KASIR
-' ========================
-partition "Alur Kasir" {
-
-    :Pilih Login Kasir;
-
-    :Interaksi Login Kasir <<call>>;
-
-    :Interaksi Dashboard Kasir <<ref>>;
-
-    note right
-      Mencakup alur:
-      - Kelola Pesanan
-      - Kelola Menu
-      - Lihat Laporan
-    end note
-
-    :Logout;
-}
-
-:Tiba di Homepage (view-homepage);
-stop
-
-endif
+Pelanggan -> App : Pilih Menu & Jumlah
+App -> Server : requestBuatPesanan()
+Server -> Database : simpanDataPesanan()
+Server --> App : respon pesanan dibuat
+App --> Pelanggan : Tampilkan ringkasan pesanan
 
 @enduml

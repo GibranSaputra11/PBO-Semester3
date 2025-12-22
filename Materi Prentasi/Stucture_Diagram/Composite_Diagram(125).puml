@@ -1,4 +1,5 @@
-@startuml
+@startuml 
+allowmixing
 title Composite Structure Diagram - Order Service
 
 skinparam classAttributeIconSize 0

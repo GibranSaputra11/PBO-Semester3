@@ -1,4 +1,4 @@
-@startuml
+@startuml p
 title Package Diagram - Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar
 
 skinparam packageStyle rectangle

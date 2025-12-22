@@ -1,0 +1,181 @@
+@startuml 
+
+title Deployment - Microservices (Kubernetes) 
+
+caption Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar 
+' Load Balancer 
+
+node "Load Balancer" as LB 
+' Kubernetes Cluster (Cloud) 
+
+cloud "Kubernetes Cluster" as K8S { 
+  node "Ingress Controller" as INGRESS 
+
+ 
+
+  frame "Namespace: production" { 
+
+ 
+
+    node "Pod: Menu Service" as POD_MENU { 
+
+      component menu_service as MENU 
+
+    } 
+
+ 
+
+    node "Pod: Order Service" as POD_ORDER { 
+
+      component order_service as ORDER 
+
+    } 
+
+ 
+
+    node "Pod: Kasir Service" as POD_KASIR { 
+
+      component kasir_service as KASIR 
+
+    } 
+
+ 
+
+    node "Pod: Payment Service" as POD_PAYMENT { 
+
+      component payment_service as PAYMENT 
+
+    } 
+
+ 
+
+    node "Pod: Notification Service" as POD_NOTIF { 
+
+      component notif_service as NOTIFICATION 
+
+    } 
+
+  } 
+
+} 
+
+ 
+
+' Routing dari luar cluster 
+
+LB --> INGRESS 
+
+ 
+
+' Routing ke masing-masing microservice 
+
+INGRESS --> MENU 
+
+INGRESS --> ORDER 
+
+INGRESS --> KASIR 
+
+INGRESS --> PAYMENT 
+
+INGRESS --> NOTIFICATION 
+
+ 
+
+note right of POD_ORDER 
+
+Order Service menangani: 
+
+- Pemesanan Mie Ayam 
+
+- Tambah menu 
+
+- Simpan detail order 
+
+end note 
+
+ 
+
+note right of POD_KASIR 
+
+Kasir Service: 
+
+- Konfirmasi / tolak pesanan 
+
+- Monitoring order 
+
+end note 
+
+ 
+
+note right of POD_PAYMENT 
+
+Payment Service: 
+
+- Proses pembayaran 
+
+- Validasi status transaksi 
+
+end note 
+
+ 
+
+@enduml 
+
+
+bagian sini 
+
+
+@startuml
+title Deployment Diagram - Sistem Pemesanan Online Warung Mie Ayam Bakso Gilar Gilar 
+
+ 
+
+node "Client Device (Pelanggan)" as client { 
+
+  artifact "Browser\n(Akses aplikasi pemesanan)" 
+
+} 
+
+ 
+
+node "Web Server\n(Hosting UI)" as web { 
+
+  artifact "HTML/CSS/JS" 
+
+  artifact "Asset Menu\n(Gambar Mie Ayam & Minuman)" 
+
+} 
+
+ 
+
+node "App Server\n(Backend Pemesanan)" as app { 
+
+  artifact "ServicePemesanan.jar" 
+
+  artifact "ServiceKasir.jar" 
+
+} 
+
+ 
+
+node "Database Server\n(Penyimpanan Data)" as db { 
+
+  artifact "DB_Menu" 
+
+  artifact "DB_Pesanan" 
+
+  artifact "DB_Transaksi" 
+
+} 
+
+ 
+
+client --> web : HTTP/HTTPS\nLihat menu & buat pesanan 
+
+web --> app : API Request (REST) 
+
+app --> db : SQL Query\n(Simpan & Ambil Data) 
+
+ 
+
+@enduml 

@@ -1,21 +1,22 @@
-@startuml timing
-title Diagram - Proses Pembayaran Pesanan Warung Mie Ayam Bakso Gilar Gilar 
- 
-participant "Server Warung Gilar Gilar" as Server participant "Gateway Pembayaran" as Gateway 
- 
-== t=0s == 
-Server -> Gateway : requestPembayaran(totalTagihan) 
- 
-== t=3s == 
-Gateway --> Server : status = "Menunggu Pembayaran" 
- 
-== t=8s == 
-Gateway --> Server : status = "Diproses" 
- 
-== t=12s == 
-Gateway --> Server : status = "Berhasil" 
- 
-== t=13s == 
-Server -> Gateway : updateStatusPesanan("Terbayar") 
- 
-@enduml 
+@startuml
+title Diagram - Proses Pembayaran Pesanan Warung Mie Ayam Bakso Gilar Gilar
+
+participant "Server Warung Gilar Gilar" as Server
+participant "Gateway Pembayaran" as Gateway
+
+== t=0s ==
+Server -> Gateway : requestPembayaran(totalTagihan)
+
+== t=3s ==
+Gateway --> Server : status = "Menunggu Pembayaran"
+
+== t=8s ==
+Gateway --> Server : status = "Diproses"
+
+== t=12s ==
+Gateway --> Server : status = "Berhasil"
+
+== t=13s ==
+Server -> Gateway : updateStatusPesanan("Terbayar")
+
+@enduml

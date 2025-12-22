@@ -1,0 +1,86 @@
+@startuml
+title UML Profile Diagram - Sistem Pemesanan Mie Ayam Bakso Gilar Gilar
+
+' ==== DEFINISI PROFILE ====
+package "MieAyamProfile" <<Profile>> {
+
+  ' Stereotype harus didefinisikan dengan kata kunci "stereotype"
+  ' dan biasanya melakukan extend ke elemen MetaModel (seperti Class)
+  stereotype Controller << (S,#FF7700) >> {
+    author : String
+    level  : String
+  }
+
+  stereotype Service << (S,#00FF77) >> {
+    critical : Boolean
+  }
+
+  stereotype Repository << (S,#7700FF) >> {
+    dbType  : String
+    version : String
+  }
+}
+
+' ==== MODEL YANG MENGGUNAKAN PROFILE ====
+
+' Cara memberikan nilai pada tag stereotype adalah menggunakan format [tag=value]
+' atau menuliskannya di bawah nama class
+
+class MenuController <<Controller>> {
+  {method} author = "System"
+  {method} level  = "entrypoint"
+}
+
+class OrderController <<Controller>> {
+  {method} author = "System"
+  {method} level  = "entrypoint"
+}
+
+class KasirController <<Controller>> {
+  {method} author = "System"
+  {method} level  = "restricted"
+}
+
+' ---------- SERVICE ----------
+class MenuService <<Service>> {
+  {method} critical = true
+}
+
+class OrderService <<Service>> {
+  {method} critical = true
+}
+
+class KasirService <<Service>> {
+  {method} critical = false
+}
+
+class PaymentService <<Service>> {
+  {method} critical = true
+}
+
+' ---------- REPOSITORY ----------
+class MenuRepository <<Repository>> {
+  {method} dbType  = "MySQL"
+  {method} version = "8.0"
+}
+
+class OrderRepository <<Repository>> {
+  {method} dbType  = "MySQL"
+  {method} version = "8.0"
+}
+
+class PaymentRepository <<Repository>> {
+  {method} dbType  = "MySQL"
+  {method} version = "8.0"
+}
+
+' ==== RELASI ====
+MenuController --> MenuService
+OrderController --> OrderService
+KasirController --> KasirService
+
+MenuService --> MenuRepository
+OrderService --> OrderRepository
+PaymentService --> PaymentRepository
+
+@enduml
